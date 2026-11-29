@@ -1115,8 +1115,7 @@
         (yield "default:")
         (yield* (transpileNodeStatement ctx (. node i) assign hoist evStat))
         (yield ";")
-        (when (not= assign "return ")
-          (yield "break"))
+        (yield "break")
         (yield "}")
         (return))
       (if (= (. node i :kind) :array)
@@ -1130,8 +1129,8 @@
           (yield [":" (. node i)])))
       (yield* (transpileNodeStatement ctx (. node (inc i)) assign hoist evStat))
       (yield ";")
-      (when (not= assign "return ")
-        (yield "break;")))
+      ; even when returning, since the branch may only return conditionally
+      (yield "break;"))
     (yield "}")))
 
 (fn* transpileBuiltinQuestionDot [ctx node assign hoist evKind]

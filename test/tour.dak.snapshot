@@ -3,7 +3,7 @@ exports[`async.dak 1`] = `
 `;
 
 exports[`case.dak 1`] = `
-"for(let i=40\\ni<43\\ni++){switch (i){case 41:prn(i,\\"warm\\")\\nbreak\\ncase 42:prn(i,\\"boom\\")\\nbreak\\ndefault:prn(i,\\"no dice\\")\\nbreak}\\n}\\nconst answer=42\\n\\nlet hoist__0\\nswitch (answer){case 42:hoist__0=\\"boom\\"\\nbreak\\ndefault:hoist__0=\\"no dice\\"\\nbreak}\\nprn(\\"hoisted\\",hoist__0)\\nconst run=(answer)=>{switch (answer){case 41:return \\"warm\\"\\ncase 42:return \\"boom\\"\\ndefault:return \\"no dice\\"\\n}\\n}\\nprn(\\"run returns\\",run(42))\\nlet hoist__1\\nswitch (answer){case 41:case 42:case 43:hoist__1=\\"close-enough\\"\\nbreak\\ndefault:hoist__1=\\"no dice\\"\\nbreak}\\nprn(\\"array\\",hoist__1)\\n"
+"for(let i=40\\ni<43\\ni++){switch (i){case 41:prn(i,\\"warm\\")\\nbreak\\ncase 42:prn(i,\\"boom\\")\\nbreak\\ndefault:prn(i,\\"no dice\\")\\nbreak}\\n}\\nconst answer=42\\n\\nlet hoist__0\\nswitch (answer){case 42:hoist__0=\\"boom\\"\\nbreak\\ndefault:hoist__0=\\"no dice\\"\\nbreak}\\nprn(\\"hoisted\\",hoist__0)\\nconst run=(answer)=>{switch (answer){case 41:return \\"warm\\"\\nbreak\\ncase 42:return \\"boom\\"\\nbreak\\ndefault:return \\"no dice\\"\\nbreak}\\n}\\nprn(\\"run returns\\",run(42))\\nlet hoist__1\\nswitch (answer){case 41:case 42:case 43:hoist__1=\\"close-enough\\"\\nbreak\\ndefault:hoist__1=\\"no dice\\"\\nbreak}\\nprn(\\"array\\",hoist__1)\\n"
 `;
 
 exports[`classes.dak 1`] = `

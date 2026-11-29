@@ -496,7 +496,14 @@
       "baz" :boo
       :otherwise))
   `
-  `const run=()=>{switch ((1+1)){case "foo":return "bar";case "baz":return "boo";default:return "otherwise";};};`)
+  `const run=()=>{switch ((1+1)){case "foo":return "bar";break;case "baz":return "boo";break;default:return "otherwise";break};};`)
+
+(test "builtin: case conditional return does not fall through"
+  (fn []
+    (let [f ((Function. (str "return " (tostr "(fn [x y] (case x :a (when y 1) :b 2))"))))]
+      (assert.equal (f :a false) undefined)
+      (assert.equal (f :a true) 1)
+      (assert.equal (f :b false) 2))))
 
 (good "builtin: case assign"
   `(fn run []

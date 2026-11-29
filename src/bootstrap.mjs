@@ -1818,18 +1818,25 @@ var transpileNodeUnknown = function* (ctx, node, assign, hoist, evExpr2) {
     switch (node.kind) {
       case "object":
         return yield* transpileNodeObject(ctx, node, hoist);
+        break;
       case "array":
         return yield* transpileNodeArray(ctx, node, hoist);
+        break;
       case "regexp":
         return yield* transpileNodeRegExp(ctx, node);
+        break;
       case "string":
         return yield* transpileNodeString(ctx, node);
+        break;
       case "template":
         return yield* transpileNodeTemplate(ctx, node, hoist);
+        break;
       case "symbol":
         return yield* transpileNodeSymbol(ctx, node);
+        break;
       default:
         throw err(ctx, node, `unhandled node "${node.kind}"`);
+        break;
     }
     ;
   }
@@ -1995,6 +2002,7 @@ var transpileSpecialDestructure = function* (ctx, node) {
       ctx.bindings.add(node.value);
       return yield* transpileNodeSymbol(ctx, node);
       ;
+      break;
     case "array":
       yield ["[", node];
       for (let inner of node) {
@@ -2004,6 +2012,7 @@ var transpileSpecialDestructure = function* (ctx, node) {
       ;
       return yield "]";
       ;
+      break;
     case "object":
       {
         let keys = [];
@@ -2071,13 +2080,16 @@ var transpileSpecialDestructure = function* (ctx, node) {
         return yield "}";
       }
       ;
+      break;
     case "list":
       yield* transpileNodeUnknown(ctx, node[0]);
       yield "=";
       return yield* transpileNodeUnknown(ctx, node[1]);
       ;
+      break;
     default:
       throw err(ctx, node, `unexpected destructure "${node.kind}"`);
+      break;
   }
   ;
 };
@@ -2429,10 +2441,7 @@ var transpileBuiltinCase = function* (ctx, node, assign, hoist, evKind) {
         yield "default:";
         yield* transpileNodeStatement(ctx, node[i], assign, hoist, evStat);
         yield ";";
-        if (assign !== "return ") {
-          yield "break";
-        }
-        ;
+        yield "break";
         yield "}";
         return;
       }
@@ -2451,10 +2460,7 @@ var transpileBuiltinCase = function* (ctx, node, assign, hoist, evKind) {
       ;
       yield* transpileNodeStatement(ctx, node[i + 1], assign, hoist, evStat);
       yield ";";
-      if (assign !== "return ") {
-        yield "break;";
-      }
-      ;
+      yield "break;";
     }
     ;
     return yield "}";
