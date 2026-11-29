@@ -1,0 +1,106 @@
+; Every builtin macro that ships with Dak. They expand at
+; compile time, so unlike functions they cost nothing at
+; runtime.
+
+; Type predicates expand to typeof, Array.isArray and
+; similar checks that the host already does well.
+(prn "array?" (array? [1 2]) (array? "nope"))
+(prn "boolean?" (boolean? false) (boolean? 0))
+(prn "object?" (object? {}) (object? 42))
+(prn "number?" (number? 42) (number? "42"))
+(prn "bigint?" (bigint? 42n) (bigint? 42))
+(prn "string?" (string? "hello") (string? 42))
+(prn "char?" (char? "a") (char? "ab"))
+
+; Numbers.
+(prn "zero?" (zero? 0) (zero? 1))
+(prn "pos?" (pos? 1) (pos? -1))
+(prn "neg?" (neg? -1) (neg? 1))
+(prn "odd?" (odd? 3) (odd? -3) (odd? 4))
+(prn "inc/dec" (inc 41) (dec 43))
+(prn "num" (num "42") (num true))
+
+; The many flavors of nothing. nil? covers both null and
+; undefined, while null? and undefined? are exact.
+(prn "true?" (true? true) (true? 1))
+(prn "false?" (false? false) (false? 0))
+(prn "null?" (null? null) (null? undefined))
+(prn "undefined?" (undefined? undefined) (undefined? null))
+(prn "defined?" (defined? null) (defined? undefined))
+(prn "nil?" (nil? null) (nil? undefined) (nil? 0))
+(prn "some?" (some? 0) (some? null))
+
+; instanceof, spelled two ways.
+(prn "isa?" (isa? (Date.) Date))
+(prn "instance?" (instance? (Date.) Date))
+
+; Collections. first and last use .at, so arrays and
+; strings both work.
+(prn "first" (first [1 2 3]) (first "abc"))
+(prn "last" (last [1 2 3]) (last "abc"))
+(prn "empty?" (empty? []) (empty? "") (empty? [1]))
+
+; Conditions. if-let and when-let bind, while if-some
+; and when-some only test.
+(if-not (empty? [1])
+  (prn "if-not" :has-values))
+
+(when (pos? 2)
+  (prn "when" :positive))
+
+(when-not (neg? 2)
+  (prn "when-not" :not-negative))
+
+(if-let [v (first [7 8])]
+  (prn "if-let" v)
+  (prn "if-let" :none))
+
+(when-let [v (last [7 8])]
+  (prn "when-let" v))
+
+(if-some (first [])
+  (prn "if-some" :some)
+  (prn "if-some" :none))
+
+(when-some (first [42])
+  (prn "when-some" :some))
+
+; Threading. Note that (. :name) is a property access
+; while (.toUpperCase) is a method call.
+(prn "->" (-> " hi " .trim .toUpperCase))
+(prn "-> with args" (-> 5 (- 10)))
+(prn "->>" (->> 5 (- 10)))
+(prn ".." (.. " hi " (trim) (toUpperCase) (concat "!")))
+
+; as-> binds the name at every step.
+(prn "as->"
+  (as-> 5 x
+    (+ x 1)
+    (* x 2)))
+
+; Conditional threading.
+(prn "cond->" (cond-> 5 true inc false (* 100)))
+(prn "cond->>" (cond->> 5 true (- 10)))
+(prn "some->" (some-> {:name "yoda"} (. :name) (.toUpperCase)))
+(prn "some-> stops" (some-> {:name "yoda"} (. :title) (.toUpperCase)))
+(prn "some->>" (some->> 5 (- 10)))
+
+; apply spreads the last argument into the call.
+(prn "apply" (apply Math.max [1 5 2]) (apply Math.max 1 5 [2]))
+
+; constantly ignores its arguments.
+(prn "constantly" ((constantly 42) 1 2 3))
+
+; doto threads the object through each form and returns it.
+(prn "doto"
+  (doto []
+    (.push 1)
+    (.push 2)))
+
+; declare creates a var to be assigned later.
+(declare answer)
+(set answer 42)
+(prn "declare" answer)
+
+; time logs how long the form took, and evaluates to it.
+(prn "time" (time (+ 1 2)))
