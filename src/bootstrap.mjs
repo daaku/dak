@@ -1002,6 +1002,9 @@ var builtinMacros = `
   '(if ,cond
      (do ,...body)))
 
+(macro when-not [test ...body]
+  '(when (not ,test) ,...body))
+
 (macro -> [v ...forms]
   (.reduce forms
            (fn [c f]
