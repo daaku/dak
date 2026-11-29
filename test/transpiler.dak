@@ -1005,6 +1005,10 @@
   "(array? v)"
   "Array.isArray(v);")
 
+(good "macro: zero?"
+  "(when (zero? count) 1)"
+  "if((count===0)){1;};")
+
 (good "macro: first"
   "(first v)"
   "v.at(0);")
