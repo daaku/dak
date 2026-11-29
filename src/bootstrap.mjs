@@ -1801,7 +1801,7 @@ var transpileBuiltinDo = function* (ctx, node, assign, hoist, evKind) {
 var transpileSpecialDestructure = function* (ctx, node) {
   switch (node.kind) {
     case "symbol":
-      ctx.bindings.add(node.name);
+      ctx.bindings.add(node.value);
       return yield* transpileNodeSymbol(ctx, node);
       ;
     case "array":
@@ -1950,10 +1950,12 @@ var makeFnTranspiler = (preArgs, postArgs) => {
         }
         ;
         yield pre;
+        ctx.bindings.push();
         yield* transpileSpecialFnArgs(ctx, node[index]);
         yield post;
         yield "{";
         yield* transpileSpecialBody(ctx, node.slice(index + 1), "return ", null, evStat);
+        ctx.bindings.pop();
         yield "}";
         if (wrapped) {
           return yield ")";
@@ -2145,13 +2147,19 @@ var makeForTranspiler = (prefix, middle) => {
       let binding = node[1];
       yield [prefix, node[0]];
       yield "(let ";
-      yield* transpileSpecialDestructure(ctx, binding[0]);
-      yield [" ", node[0]];
-      yield middle;
-      yield " ";
-      yield* transpileNodeExpr(ctx, binding[1], null, hoist, evExpr);
+      {
+        let iterable = [...transpileNodeExpr(ctx, binding[1], null, hoist, evExpr)];
+        ctx.bindings.push();
+        yield* transpileSpecialDestructure(ctx, binding[0]);
+        yield [" ", node[0]];
+        yield middle;
+        yield " ";
+        yield* iterable;
+      }
+      ;
       yield ["){", node[0]];
       yield* transpileSpecialBody(ctx, node.slice(2), null, hoist, evStat);
+      ctx.bindings.pop();
       return yield "}";
     }
     ;
@@ -2406,9 +2414,11 @@ var makeClassFnTranspiler = (pre) => {
       }
       ;
       yield* transpileClassPrivateSymbol(ctx, node[index++]);
+      ctx.bindings.push();
       yield* transpileSpecialFnArgs(ctx, node[index++]);
       yield "{";
       yield* transpileSpecialBody(ctx, node.slice(index++), "return ", null, evStat);
+      ctx.bindings.pop();
       return yield "}";
     }
     ;
@@ -2628,11 +2638,13 @@ var transpileBuiltinQuote = function* (ctx, node, assign, hoist, _evKind) {
   return yield* serializeNode(ctx, node[1], hoist);
 };
 var transpileSpecialMacro = function* (ctx, node) {
+  ctx.bindings.push();
   {
     let args = node[2].map(((lambda__13) => {
       return partsStr(transpileSpecialDestructure(ctx, lambda__13));
     }));
     let body = partsStr(transpileSpecialBody(ctx, node.slice(3), "return "));
+    ctx.bindings.pop();
     return ctx.macros.add(node[1].value, new Function("_macroName", ...args, body));
   }
   ;

@@ -606,7 +606,7 @@
   (case node.kind
     :symbol
     (do
-      (ctx.bindings.add node.name)
+      (ctx.bindings.add node.value)
       (yield* (transpileNodeSymbol ctx node)))
     :array
     (do
@@ -703,11 +703,13 @@
           (ctx.bindings.add (. node index :value))
           (++ index))
         (yield pre)
+        (ctx.bindings.push)
         (yield* (transpileSpecialFnArgs ctx (. node index)))
         (yield post)
         (yield "{")
         (yield* (transpileSpecialBody ctx (node.slice (inc index)) "return "
                                       null evStat))
+        (ctx.bindings.pop)
         (yield "}")
         (when wrapped
           (yield ")"))))))
@@ -857,13 +859,18 @@
     (let [binding (. node 1)]
       (yield [prefix (. node 0)])
       (yield "(let ")
-      (yield* (transpileSpecialDestructure ctx (. binding 0)))
-      (yield [" " (. node 0)])
-      (yield middle)
-      (yield " ")
-      (yield* (transpileNodeExpr ctx (. binding 1) null hoist evExpr))
+      ; the iterable is evaluated outside the scope of the binding
+      (let [iterable [(... (transpileNodeExpr ctx (. binding 1) null hoist
+                                              evExpr))]]
+        (ctx.bindings.push)
+        (yield* (transpileSpecialDestructure ctx (. binding 0)))
+        (yield [" " (. node 0)])
+        (yield middle)
+        (yield " ")
+        (yield* iterable))
       (yield ["){" (. node 0)])
       (yield* (transpileSpecialBody ctx (node.slice 2) null hoist evStat))
+      (ctx.bindings.pop)
       (yield "}"))))
 
 (const transpileBuiltinForOf (makeForTranspiler "for" "of"))
@@ -1044,10 +1051,12 @@
           (yield ["set " (. node (++ index))])
           (yield [pre node]))
       (yield* (transpileClassPrivateSymbol ctx (. node (++ index))))
+      (ctx.bindings.push)
       (yield* (transpileSpecialFnArgs ctx (. node (++ index))))
       (yield "{")
       (yield* (transpileSpecialBody ctx (node.slice (++ index))
                                     "return " null evStat))
+      (ctx.bindings.pop)
       (yield "}"))))
 
 (const transpileClassFnArrow (makeClassFnTranspiler ""))
@@ -1185,11 +1194,11 @@
   (yield* (serializeNode ctx (. node 1) hoist)))
 
 (fn* transpileSpecialMacro [ctx node]
+  (ctx.bindings.push)
   (let [args (-> node (. 2)
                  (.map #(partsStr (transpileSpecialDestructure ctx $))))
         body (partsStr (transpileSpecialBody ctx (node.slice 3) "return "))]
-    ; (when (= (?. node 1 :value) :deftest)
-    ;   (console.log body))
+    (ctx.bindings.pop)
     (ctx.macros.add (. node 1 :value) (Function. :_macroName ...args body))))
 
 ; function, method or constructor call
