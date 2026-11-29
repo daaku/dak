@@ -1006,9 +1006,18 @@ var builtinMacros = `
 
 (macro doto [x ...forms]
   '(let [gx# ,x]
-     ,(... (forms.map #(if (= $.kind :list)
-                         '(,(. $ 0) gx# ,(... ($.splice 1)))
-                         '(,$ gx#))))
+     ,(... (forms.map
+             #(if (and (= $.kind :list)
+                       (= (?. $ 0 :value) :set)
+                       (= (?. $ 1 :kind) :symbol)
+                       (.startsWith (. $ 1 :value) "."))
+                  ; (set .prop value) sets a property on the object
+                  '(set (. gx# ,(... (-> (. $ 1 :value) (.slice 1) (.split ".")
+                                         (.map (fn [p] {:kind :string :value p})))))
+                        ,(. $ 2))
+                  (= $.kind :list)
+                  '(,(. $ 0) gx# ,(... ($.splice 1)))
+                  '(,$ gx#))))
      gx#))
 `;
 var get_DASH_source = (ctx) => {

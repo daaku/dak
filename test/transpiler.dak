@@ -1039,6 +1039,23 @@
        .pop))"
   "(()=>{{let macro__2=[];macro__2.push(1);macro__2.push(2);macro__2.pop();return macro__2;};});")
 
+(good "macro: doto set"
+  "(fn [prefix]
+     (doto (document.createElement :pre)
+       (set .innerText (str prefix \"!\"))
+       (output.appendChild)))"
+  `((prefix)=>{{let macro__2=document.createElement("pre");macro__2.innerText=(prefix+"!");output.appendChild(macro__2);return macro__2;};});`)
+
+(good "macro: doto set nested"
+  "(doto el (set .style.color :red))"
+  `{let macro__2=el;macro__2.style.color="red";macro__2;};`)
+
+(test "macro: doto set evaluates"
+  (fn []
+    (let [code (tostr "(fn [] (doto {:b {}} (set .a 1) (set .b.c 2)))")
+          make ((Function. (str "return " code)))]
+      (assert.deepEqual (make) {:a 1 :b {:c 2}}))))
+
 (good "macro: with fn"
   "(macro good [name ...body]
      '(test ,name (fn [] ,...body)))
