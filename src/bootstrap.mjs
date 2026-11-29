@@ -977,6 +977,9 @@ var builtinMacros = `
 (macro dec [v]
   '(- ,v 1))
 
+(macro first [v]
+  '(.at ,v 0))
+
 (macro when [cond ...body]
   '(if ,cond
      (do ,...body)))
