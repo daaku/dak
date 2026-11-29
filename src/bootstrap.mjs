@@ -1066,6 +1066,17 @@ var builtinMacros = `
   '(let [c# ,v]
      (and (= (typeof c#) :string)
           (= (. c# :length) 1))))
+
+(macro cond-> [expr ...clauses]
+  (let [g (. '(g#) 0)
+        steps []]
+    (for [i 0 clauses.length 2]
+      (steps.push
+        '(if ,(. clauses i)
+           (set ,g (-> ,g ,(. clauses (inc i)))))))
+    '(let [,g ,expr]
+       ,(... steps)
+       ,g)))
 `;
 var get_DASH_source = (ctx) => {
   return ctx.source ?? "<anonymous>";
