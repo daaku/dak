@@ -573,6 +573,10 @@
   "(for-of [str xs] (str 1))"
   "for(let str of xs){str(1);};")
 
+(good "template with multiline expression"
+  "`a\n${(f\n x)}`"
+  "`a\\n${f(x)}`;")
+
 (good "builtin: if hoisted"
   "(const a (if true 42 43))"
   "let hoist__0;if(true){hoist__0=42}else{hoist__0=43};const a=hoist__0;;")

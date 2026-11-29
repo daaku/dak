@@ -199,8 +199,13 @@
         (return (input.substring start end))))
     (input.substring start len)))
 
-(fn* tokens [ctx input]
-  (let [pos {:offset 0 :line 0 :column 0 :source (get-source ctx)}
+; origin optionally provides the line & column of the input, used when
+; tokenizing code embedded in template literals.
+(fn* tokens [ctx input origin]
+  (let [pos {:offset 0
+             :line (?? origin?.line 0)
+             :column (?? origin?.column 0)
+             :source (get-source ctx)}
         len input.length
         value null
         start null]
@@ -250,7 +255,11 @@
             (set start {...pos})
             (set value (readString ctx "`" input len pos))
             (set ctx.pos {...start})
-            (yield {:kind :template :value value :pos start}))
+            ; raw is the exact source text, used to position embedded expressions
+            (yield {:kind :template
+                    :value value
+                    :raw (input.substring (inc start.offset) (dec pos.offset))
+                    :pos start}))
           ";"
           (do
             (set start {...pos})
@@ -417,18 +426,40 @@
         (= (. template (dec index)) "\\") (templateExprStart template index)
         (+ index exprStart.length))))
 
+; same transformation that readString applies, keeping output on one line.
+(fn escapeNewlines [s]
+  (s.replace #/\\[\s\S]|\n/g #(if (= $ "\n") "\\n" $)))
+
+; advance a position by the given source text.
+(fn advancePos [pos s]
+  (let [line pos.line
+        column pos.column]
+    (for-of [c s]
+      (if (= c "\n")
+        (do
+          (++ line)
+          (set column 0))
+        (++ column)))
+    {:line line :column column}))
+
 (fn* transpileNodeTemplate [ctx token hoist]
   (yield ["`" token])
-  (let [last 0
-        start (templateExprStart token.value)]
+  ; macros may construct templates without raw source
+  (let [src (?? token.raw token.value)
+        origin (if (and token.raw (number? token.pos?.line))
+                 {:line token.pos.line :column (inc token.pos.column)}
+                 null)
+        last 0
+        start (templateExprStart src)]
     (while (!= start -1)
-      (yield [(token.value.slice last start) token])
-      (set last (token.value.indexOf exprEnd start))
+      (yield [(escapeNewlines (src.slice last start)) token])
+      (set last (src.indexOf exprEnd start))
       (when (= last -1)
         (throw (err ctx token "invalid template literal")))
-      (yield* (transpileCtx (token.value.slice start last) ctx false))
-      (set start (templateExprStart token.value start)))
-    (yield [(token.value.slice last) token])
+      (yield* (transpileCtx (src.slice start last) ctx false
+                            (and origin (advancePos origin (src.slice 0 start)))))
+      (set start (templateExprStart src start)))
+    (yield [(escapeNewlines (src.slice last)) token])
     (yield "`")))
 
 (fn* transpileNodeRegExp [ctx token]
@@ -1368,8 +1399,8 @@
           [(... (transpileNodeStatement ctx node null null evStat))]
           (return (. ctx.macros.scopes 0))))))))
 
-(fn* transpileCtx [code ctx (semi true)]
-  (let [input (uninterrupt (tokens ctx code))]
+(fn* transpileCtx [code ctx (semi true) origin]
+  (let [input (uninterrupt (tokens ctx code origin))]
     (while true
       (if-let [node (astOne ctx input)]
         (do

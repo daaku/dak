@@ -1188,9 +1188,9 @@ var readEOL = (ctx, input, len, pos) => {
   }
   ;
 };
-var tokens = function* (ctx, input) {
+var tokens = function* (ctx, input, origin) {
   {
-    let pos = { offset: 0, line: 0, column: 0, source: get_DASH_source(ctx) };
+    let pos = { offset: 0, line: origin?.line ?? 0, column: origin?.column ?? 0, source: get_DASH_source(ctx) };
     let len = input.length;
     let value = null;
     let start = null;
@@ -1248,7 +1248,7 @@ var tokens = function* (ctx, input) {
             start = { ...pos };
             value = readString(ctx, "`", input, len, pos);
             ctx.pos = { ...start };
-            yield { kind: "template", value, pos: start };
+            yield { kind: "template", value, raw: input.substring(start.offset + 1, pos.offset - 1), pos: start };
             ;
             break;
           case ";":
@@ -1519,23 +1519,58 @@ var templateExprStart = (template, position) => {
   }
   ;
 };
+var escapeNewlines = (s) => {
+  return s.replace(/\\[\s\S]|\n/g, ((lambda__3) => {
+    if (lambda__3 === "\n") {
+      return "\\n";
+    } else {
+      return lambda__3;
+    }
+  }));
+};
+var advancePos = (pos, s) => {
+  {
+    let line = pos.line;
+    let column = pos.column;
+    for (let c of s) {
+      if (c === "\n") {
+        line++;
+        column = 0;
+      } else {
+        column++;
+      }
+      ;
+    }
+    ;
+    return { line, column };
+  }
+  ;
+};
 var transpileNodeTemplate = function* (ctx, token, hoist) {
   yield ["`", token];
   {
+    let src = token.raw ?? token.value;
+    let origin;
+    if (token.raw && typeof token.pos?.line === "number") {
+      origin = { line: token.pos.line, column: token.pos.column + 1 };
+    } else {
+      origin = null;
+    }
+    ;
     let last = 0;
-    let start = templateExprStart(token.value);
+    let start = templateExprStart(src);
     while (start != -1) {
-      yield [token.value.slice(last, start), token];
-      last = token.value.indexOf(exprEnd, start);
+      yield [escapeNewlines(src.slice(last, start)), token];
+      last = src.indexOf(exprEnd, start);
       if (last === -1) {
         throw err(ctx, token, "invalid template literal");
       }
       ;
-      yield* transpileCtx(token.value.slice(start, last), ctx, false);
-      start = templateExprStart(token.value, start);
+      yield* transpileCtx(src.slice(start, last), ctx, false, origin && advancePos(origin, src.slice(0, start)));
+      start = templateExprStart(src, start);
     }
     ;
-    yield [token.value.slice(last), token];
+    yield [escapeNewlines(src.slice(last)), token];
     return yield "`";
   }
   ;
@@ -2490,8 +2525,8 @@ var transpileBuiltinClass = function* (ctx, node, assign, hoist, evKind) {
 };
 var hashLambdaArgMap = (ctx, args, n) => {
   if (Array.isArray(n) && n?.[0]?.value !== "hash") {
-    n.forEach(((lambda__9) => {
-      return hashLambdaArgMap(ctx, args, lambda__9);
+    n.forEach(((lambda__10) => {
+      return hashLambdaArgMap(ctx, args, lambda__10);
     }));
     return;
   } else if (n.kind !== "symbol") {
@@ -2538,14 +2573,14 @@ var hashLambdaArgMap = (ctx, args, n) => {
     ;
     {
       let replace = args[arg].value;
-      let hoist__10;
+      let hoist__11;
       if (dot < 0) {
-        hoist__10 = replace;
+        hoist__11 = replace;
       } else {
-        hoist__10 = `${replace}${middle}${sym.slice(dot)}`;
+        hoist__11 = `${replace}${middle}${sym.slice(dot)}`;
       }
       ;
-      return n.value = hoist__10;
+      return n.value = hoist__11;
     }
     ;
   }
@@ -2605,8 +2640,8 @@ var serializeNode = function* (ctx, node, hoist) {
 };
 var applyGensym = (ctx, existing, node) => {
   if (Array.isArray(node)) {
-    return node.forEach(((lambda__11) => {
-      return applyGensym(ctx, existing, lambda__11);
+    return node.forEach(((lambda__12) => {
+      return applyGensym(ctx, existing, lambda__12);
     }));
   } else if (node.kind === "symbol" && node.value.includes("#")) {
     {
@@ -2640,8 +2675,8 @@ var transpileBuiltinQuote = function* (ctx, node, assign, hoist, _evKind) {
 var transpileSpecialMacro = function* (ctx, node) {
   ctx.bindings.push();
   {
-    let args = node[2].map(((lambda__13) => {
-      return partsStr(transpileSpecialDestructure(ctx, lambda__13));
+    let args = node[2].map(((lambda__14) => {
+      return partsStr(transpileSpecialDestructure(ctx, lambda__14));
     }));
     let body = partsStr(transpileSpecialBody(ctx, node.slice(3), "return "));
     ctx.bindings.pop();
@@ -2771,9 +2806,9 @@ macros = (() => {
   }
   ;
 })();
-var transpileCtx = function* (code, ctx, semi = true) {
+var transpileCtx = function* (code, ctx, semi = true, origin) {
   {
-    let input = uninterrupt(tokens(ctx, code));
+    let input = uninterrupt(tokens(ctx, code, origin));
     while (true) {
       {
         let macro__0 = astOne(ctx, input);
@@ -2820,27 +2855,27 @@ var transpileStr = (code, config = {}) => {
     let line = 1;
     for (let out of transpile(code, config)) {
       {
-        let let_multi__14;
+        let let_multi__15;
         if (typeof out === "string") {
-          let_multi__14 = [out];
+          let_multi__15 = [out];
         } else {
-          let_multi__14 = out;
+          let_multi__15 = out;
         }
         ;
-        let [part, partToken] = let_multi__14;
+        let [part, partToken] = let_multi__15;
         if (config?.debug?.includes("sourcemap")) {
           console.log(part, partToken);
         }
         ;
         if (typeof partToken?.pos?.line === "number" && part.trim() !== "") {
-          let hoist__15;
+          let hoist__16;
           if (partToken.kind === "symbol" && !partToken.value.includes(".")) {
-            hoist__15 = mangleSym(partToken.value);
+            hoist__16 = mangleSym(partToken.value);
           } else {
-            hoist__15 = null;
+            hoist__16 = null;
           }
           ;
-          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column: column + part.search(/\S/) }, name: hoist__15 });
+          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column: column + part.search(/\S/) }, name: hoist__16 });
         }
         ;
         {
@@ -2874,8 +2909,8 @@ var transpileStr = (code, config = {}) => {
   ;
 };
 var esbuildPlugin = () => {
-  return { name: "dak", setup: ((lambda__16) => {
-    return lambda__16.onLoad({ filter: /\.dak$/ }, (async ({ path }) => {
+  return { name: "dak", setup: ((lambda__17) => {
+    return lambda__17.onLoad({ filter: /\.dak$/ }, (async ({ path }) => {
       const { readFile } = await import("node:fs/promises");
       ;
       return { contents: transpileStr(await readFile(path, { encoding: "utf8" }), { source: path, sourcemap: "inline" }).code, loader: "js" };
