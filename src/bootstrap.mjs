@@ -2749,7 +2749,7 @@ var transpileSpecialCall = function* (ctx, node, assign, hoist, evKind) {
           yield [mangleSym(call), node[0]];
           argStart = 2;
         } else {
-          yield [mangleSym(call), node];
+          yield* transpileNodeSymbol(ctx, node[0]);
         }
         ;
       }

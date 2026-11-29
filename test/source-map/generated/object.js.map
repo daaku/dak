@@ -1,1 +1,1 @@
-{"version":3,"sources":["object.dak"],"names":["one"],"mappings":"AAAA,YAAa,CAAC,IAAKA,IAAI,IAAK","sourcesContent":["(console.log {:one one :two 2})\n"]}
+{"version":3,"sources":["object.dak"],"names":["one"],"mappings":"AAAC,YAAY,CAAC,IAAKA,IAAI,IAAK","sourcesContent":["(console.log {:one one :two 2})\n"]}

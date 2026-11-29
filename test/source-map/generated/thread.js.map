@@ -1,1 +1,1 @@
-{"version":3,"sources":["thread.dak"],"names":["path"],"mappings":"AAAA,SAAIA,KAEC,MAAM","sourcesContent":["(-> path\n    readFile\n    (.then JSON.parse))\n"]}
+{"version":3,"sources":["thread.dak"],"names":["readFile","path"],"mappings":"AACIA,SADAC,KAEC,MAAM","sourcesContent":["(-> path\n    readFile\n    (.then JSON.parse))\n"]}
