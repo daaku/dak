@@ -980,6 +980,9 @@ var builtinMacros = `
 (macro first [v]
   '(.at ,v 0))
 
+(macro last [v]
+  '(.at ,v -1))
+
 (macro when [cond ...body]
   '(if ,cond
      (do ,...body)))

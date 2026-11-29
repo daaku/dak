@@ -1009,6 +1009,10 @@
   "(first v)"
   "v.at(0);")
 
+(good "macro: last"
+  "(last v)"
+  "v.at(-1);")
+
 (good "macro: hoist unquote"
   "(macro doto* [v form]
      '(do
