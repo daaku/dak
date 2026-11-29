@@ -278,7 +278,7 @@
 (fn setKind [o kind {:keys [pos]}]
   (doto o
     (Object.defineProperty :kind {:value kind :enumerable false})
-    (Object.defineProperty :pos {:value pos :enumerable false})))
+    (Object.defineProperty :pos {:value pos :enumerable false :writable true})))
 
 (fn* astUntil [ctx input kind name]
   (let [start {...ctx.pos}]
@@ -1109,7 +1109,7 @@
       (yield* (builtin ctx node assign hoist evKind))
       (return))
     (when-let [macro (ctx.macros.get call)]
-      (yield* (transpileClassNodeList ctx (macro ...node) assign hoist evKind))
+      (yield* (transpileClassNodeList ctx (expandMacro macro node) assign hoist evKind))
       (return)))
   (throw (err ctx (. node 0) `unexpected class body "${(. node 0 :kind)}"`)))
 
@@ -1205,7 +1205,7 @@
         (yield "],")
         (yield (JSON.stringify
                  {:kind {:value node.kind :enumerable false}
-                  :pos {:value node.pos :enumerable false}}))
+                  :pos {:value node.pos :enumerable false :writable true}}))
         (yield ")")))
     (yield (JSON.stringify node))))
 
@@ -1232,6 +1232,32 @@
         body (partsStr (transpileSpecialBody ctx (node.slice 3) "return "))]
     (ctx.bindings.pop)
     (ctx.macros.add (. node 1 :value) (Function. :_macroName ...args body))))
+
+(fn collectNodes [seen node]
+  (when (and (object? node) (not (null? node)) (not (seen.has node)))
+    (seen.add node)
+    (when (array? node)
+      (node.forEach #(collectNodes seen $)))))
+
+; user nodes keep their position, but may contain macro created nodes.
+(fn relocateNodes [user visited pos node]
+  (when (and (object? node) (not (null? node)) (not (visited.has node)))
+    (visited.add node)
+    (when (not (user.has node))
+      (set node.pos pos))
+    (when (array? node)
+      (node.forEach #(relocateNodes user visited pos $)))))
+
+; nodes created by a macro carry positions from the macro definition (which
+; may be the virtual builtin-macros.dak). map them to the call site instead,
+; leaving the nodes that came from the call site untouched.
+(fn expandMacro [expand node]
+  (let [seen (Set.)]
+    ; collect before expanding, since macros may mutate the given nodes
+    (collectNodes seen node)
+    (let [expanded (expand ...node)]
+      (relocateNodes seen (Set.) {...node.pos :expanded true} expanded)
+      expanded)))
 
 ; function, method or constructor call
 (fn* transpileSpecialCall [ctx node assign hoist evKind]
@@ -1268,7 +1294,7 @@
       (yield* (binding ctx node assign hoist evKind))
       (return))
     (when-let [macro (ctx.macros.get call)]
-      (yield* (transpileNodeUnknown ctx (macro ...node) assign hoist evKind))
+      (yield* (transpileNodeUnknown ctx (expandMacro macro node) assign hoist evKind))
       (return)))
   (yield* (transpileSpecialCall ctx node assign hoist evKind)))
 
@@ -1447,6 +1473,7 @@
               (+= line (dec (. (part.split "\n") :length)))
               (set column (- part.length lastNewline 1)))))
         (parts.push part)))
+    ; only included in the output if some mapping still references it
     (map.setSourceContent "builtin-macros.dak" builtinMacros)
     (map.setSourceContent (get-source config) code)
     (let [mapJSON (map.toJSON)]

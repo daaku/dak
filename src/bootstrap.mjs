@@ -1281,7 +1281,7 @@ var setKind = (o, kind, { pos }) => {
   {
     let macro__2 = o;
     Object.defineProperty(macro__2, "kind", { value: kind, enumerable: false });
-    Object.defineProperty(macro__2, "pos", { value: pos, enumerable: false });
+    Object.defineProperty(macro__2, "pos", { value: pos, enumerable: false, writable: true });
     return macro__2;
   }
   ;
@@ -2484,7 +2484,7 @@ var transpileClassNodeList = function* (ctx, node, assign, hoist, evKind) {
       if (macro__1) {
         {
           let macro = macro__1;
-          yield* transpileClassNodeList(ctx, macro(...node), assign, hoist, evKind);
+          yield* transpileClassNodeList(ctx, expandMacro(macro, node), assign, hoist, evKind);
           return;
         }
       }
@@ -2630,7 +2630,7 @@ var serializeNode = function* (ctx, node, hoist) {
       }
       ;
       yield "],";
-      yield JSON.stringify({ kind: { value: node.kind, enumerable: false }, pos: { value: node.pos, enumerable: false } });
+      yield JSON.stringify({ kind: { value: node.kind, enumerable: false }, pos: { value: node.pos, enumerable: false, writable: true } });
       return yield ")";
     }
   } else {
@@ -2681,6 +2681,47 @@ var transpileSpecialMacro = function* (ctx, node) {
     let body = partsStr(transpileSpecialBody(ctx, node.slice(3), "return "));
     ctx.bindings.pop();
     return ctx.macros.add(node[1].value, new Function("_macroName", ...args, body));
+  }
+  ;
+};
+var collectNodes = (seen, node) => {
+  if (typeof node === "object" && !(node === null) && !seen.has(node)) {
+    seen.add(node);
+    if (Array.isArray(node)) {
+      return node.forEach(((lambda__15) => {
+        return collectNodes(seen, lambda__15);
+      }));
+    }
+    ;
+  }
+  ;
+};
+var relocateNodes = (user, visited, pos, node) => {
+  if (typeof node === "object" && !(node === null) && !visited.has(node)) {
+    visited.add(node);
+    if (!user.has(node)) {
+      node.pos = pos;
+    }
+    ;
+    if (Array.isArray(node)) {
+      return node.forEach(((lambda__16) => {
+        return relocateNodes(user, visited, pos, lambda__16);
+      }));
+    }
+    ;
+  }
+  ;
+};
+var expandMacro = (expand, node) => {
+  {
+    let seen = /* @__PURE__ */ new Set();
+    collectNodes(seen, node);
+    {
+      let expanded = expand(...node);
+      relocateNodes(seen, /* @__PURE__ */ new Set(), { ...node.pos, expanded: true }, expanded);
+      return expanded;
+    }
+    ;
   }
   ;
 };
@@ -2740,7 +2781,7 @@ var transpileNodeList = function* (ctx, node, assign, hoist, evKind) {
       if (macro__1) {
         {
           let macro = macro__1;
-          yield* transpileNodeUnknown(ctx, macro(...node), assign, hoist, evKind);
+          yield* transpileNodeUnknown(ctx, expandMacro(macro, node), assign, hoist, evKind);
           return;
         }
       }
@@ -2855,27 +2896,27 @@ var transpileStr = (code, config = {}) => {
     let line = 1;
     for (let out of transpile(code, config)) {
       {
-        let let_multi__15;
+        let let_multi__17;
         if (typeof out === "string") {
-          let_multi__15 = [out];
+          let_multi__17 = [out];
         } else {
-          let_multi__15 = out;
+          let_multi__17 = out;
         }
         ;
-        let [part, partToken] = let_multi__15;
+        let [part, partToken] = let_multi__17;
         if (config?.debug?.includes("sourcemap")) {
           console.log(part, partToken);
         }
         ;
         if (typeof partToken?.pos?.line === "number" && part.trim() !== "") {
-          let hoist__16;
+          let hoist__18;
           if (partToken.kind === "symbol" && !partToken.value.includes(".")) {
-            hoist__16 = mangleSym(partToken.value);
+            hoist__18 = mangleSym(partToken.value);
           } else {
-            hoist__16 = null;
+            hoist__18 = null;
           }
           ;
-          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column: column + part.search(/\S/) }, name: hoist__16 });
+          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column: column + part.search(/\S/) }, name: hoist__18 });
         }
         ;
         {
@@ -2909,8 +2950,8 @@ var transpileStr = (code, config = {}) => {
   ;
 };
 var esbuildPlugin = () => {
-  return { name: "dak", setup: ((lambda__17) => {
-    return lambda__17.onLoad({ filter: /\.dak$/ }, (async ({ path }) => {
+  return { name: "dak", setup: ((lambda__19) => {
+    return lambda__19.onLoad({ filter: /\.dak$/ }, (async ({ path }) => {
       const { readFile } = await import("node:fs/promises");
       ;
       return { contents: transpileStr(await readFile(path, { encoding: "utf8" }), { source: path, sourcemap: "inline" }).code, loader: "js" };
