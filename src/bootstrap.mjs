@@ -2841,10 +2841,7 @@ var esbuildPlugin = () => {
     }));
   }) };
 };
-if (typeof Bun !== "undefined" && import.meta.url.endsWith("bootstrap.mjs")) {
-  Bun.plugin(esbuildPlugin());
-}
-if (typeof Bun === "undefined" && import.meta.url.endsWith("bootstrap.mjs")) {
+if (import.meta.url.endsWith("bootstrap.mjs")) {
   {
     let { registerHooks } = await import("node:module");
     let { readFileSync } = await import("node:fs");
@@ -2858,11 +2855,12 @@ if (typeof Bun === "undefined" && import.meta.url.endsWith("bootstrap.mjs")) {
       ;
     }) });
   }
+  ;
 }
 if (false) {
   {
     let esbuild = await null;
-    await esbuild.build({ entryPoints: [import.meta.dirname + "/transpiler.dak"], bundle: true, define: { ["import.meta.main"]: "false" }, format: "esm", external: ["node:*"], banner: { js: "// Code generated from transpiler.dak. DO NOT EDIT." }, outfile: import.meta.dirname + "/bootstrap.mjs", plugins: [esbuildPlugin()] });
+    await esbuild.build({ entryPoints: [import.meta.dirname + "/transpiler.dak"], bundle: true, define: { ["import.meta.main"]: "false" }, format: "esm", platform: "node", banner: { js: "// Code generated from transpiler.dak. DO NOT EDIT." }, outfile: import.meta.dirname + "/bootstrap.mjs", plugins: [esbuildPlugin()] });
   }
   ;
 }

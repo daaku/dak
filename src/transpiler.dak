@@ -1398,14 +1398,9 @@
                                (. :code))
                  :loader :js}))})
 
-; Bun Plugin mode when loaded as bootstrap.mjs
-; bun --import=./bootstrap.mjs
-(if (and (defined? Bun) (import.meta.url.endsWith :bootstrap.mjs))
-  (Bun.plugin (esbuildPlugin)))
-
-; Node Hooks mode when loaded as bootstrap.mjs
-; node --import=./bootstrap.mjs
-(if (and (undefined? Bun) (import.meta.url.endsWith :bootstrap.mjs))
+; Node hooks mode when loaded as bootstrap.mjs:
+; node --import=./src/bootstrap.mjs --enable-source-maps main.dak
+(when (import.meta.url.endsWith :bootstrap.mjs)
   (let [{:keys [registerHooks]} @(import :node:module)
         {:keys [readFileSync]} @(import :node:fs)
         {:keys [fileURLToPath]} @(import :node:url)]
@@ -1428,7 +1423,7 @@
                      ; prevents this block, and thereby esbuild in the bundle
                      :define {"import.meta.main" "false"}
                      :format :esm
-                     :external ["node:*"]
+                     :platform :node
                      :banner {:js "// Code generated from transpiler.dak. DO NOT EDIT."}
                      :outfile (+ import.meta.dirname "/bootstrap.mjs")
                      :plugins [(esbuildPlugin)]})))

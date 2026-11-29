@@ -32,8 +32,18 @@ Expect heavy iteration here.
 Syntax in JavaScript is quite diverse. Much of it is already supported. What is
 missing is probably easy to provide.
 
-## Bun?
+## Node
 
-Dak is written with [Bun](https://bun.sh/) in mind, not
-[Node](https://nodejs.org/). This was not always the case, and will not
-always be the case. Dak is JavaScript.
+Dak runs on [Node](https://nodejs.org/) 24.2 or newer. Preload
+[`bootstrap.mjs`](./src/bootstrap.mjs) to load `.dak` files directly, with
+source maps for stack traces and test coverage:
+
+```sh
+node --import=./src/bootstrap.mjs --enable-source-maps main.dak
+node --import=./src/bootstrap.mjs --enable-source-maps --test \
+  --experimental-test-coverage ./test/*.dak
+```
+
+For browsers, use the [esbuild](https://esbuild.github.io/) plugin exported
+by [`transpiler.dak`](./src/transpiler.dak), as the
+[website](./src/website.dak) does.

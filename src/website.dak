@@ -170,7 +170,7 @@
          :title "CLI"
          :href "https://github.com/daaku/dak/blob/main/src/bootstrap.mjs"
          :action "Build CLIs"}
-     "Preload " [:code "bootstrap.mjs"] " in Bun for Dak support.")])
+     "Preload " [:code "bootstrap.mjs"] " in Node for Dak support.")])
 
 (fn@ index-html [config assets]
   @(writeFile "dist/index.html"
