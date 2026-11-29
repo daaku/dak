@@ -1021,6 +1021,10 @@
   "(apply f a b coll)"
   "f(a,b,...coll);")
 
+(good "macro: char?"
+  "(char? x)"
+  `{let macro__4=x;(((typeof macro__4)==="string")&&(macro__4.length===1));};`)
+
 (good "macro: apply without args"
   "(apply f)"
   "f();")

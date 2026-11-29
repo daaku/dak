@@ -1057,6 +1057,15 @@ var builtinMacros = `
                   '(,(. $ 0) gx# ,(... ($.splice 1)))
                   '(,$ gx#))))
      gx#))
+
+; The macros below need gensym names, which are numbered in source order
+; as the builtin macros are read. Keeping them at the end avoids
+; renumbering the generated names of the macros above.
+
+(macro char? [v]
+  '(let [c# ,v]
+     (and (= (typeof c#) :string)
+          (= (. c# :length) 1))))
 `;
 var get_DASH_source = (ctx) => {
   return ctx.source ?? "<anonymous>";
