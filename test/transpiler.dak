@@ -1005,6 +1005,14 @@
   "(->> 1 (- 10))"
   "(10-1);")
 
+(good "macro: .."
+  `(.. System (getProperties) (get "os.name"))`
+  `System.getProperties().get("os.name");`)
+
+(good "macro: .. with symbols"
+  "(.. a b c)"
+  "a.b.c;")
+
 (good "macro: when"
   "(when true (prn 1) (prn 2))"
   "if(true){prn(1);prn(2);};")

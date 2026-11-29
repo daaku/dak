@@ -1007,6 +1007,16 @@ var builtinMacros = `
                '(,f ,c)))
            v))
 
+(macro .. [x ...forms]
+  (.reduce forms
+           (fn [c f]
+             (if (= f.kind :list)
+               '(,{:kind :symbol :value (str "." (. f 0 :value))}
+                 ,c
+                 ,(... (f.slice 1)))
+               '(. ,c ,{:kind :string :value f.value})))
+           x))
+
 (macro if-let [[form tst] then el]
   '(let [temp# ,tst]
      (if temp#
