@@ -231,6 +231,10 @@
      (console.log
        (str "Elapsed time: " (- (performance.now) start#) " msecs"))
      value#))
+
+(macro when-some [test ...body]
+  '(let [t# ,test]
+     (when (some? t#) ,(... body))))
 `)
 
 (fn get-source [ctx]

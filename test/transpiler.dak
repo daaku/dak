@@ -1025,6 +1025,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: when-some"
+  "(when-some x 1 2)"
+  `{let macro__12=x;if((!(macro__12==null))){1;2;};};`)
+
 (good "macro: when-not"
   "(when-not a 1 2)"
   "if((!a)){1;2;};")
