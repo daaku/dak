@@ -73,7 +73,7 @@ var require_base64 = __commonJS({
 // node_modules/source-map-js/lib/base64-vlq.js
 var require_base64_vlq = __commonJS({
   "node_modules/source-map-js/lib/base64-vlq.js"(exports) {
-    var base64 = require_base64();
+    var base642 = require_base64();
     var VLQ_BASE_SHIFT = 5;
     var VLQ_BASE = 1 << VLQ_BASE_SHIFT;
     var VLQ_BASE_MASK = VLQ_BASE - 1;
@@ -96,7 +96,7 @@ var require_base64_vlq = __commonJS({
         if (vlq > 0) {
           digit |= VLQ_CONTINUATION_BIT;
         }
-        encoded += base64.encode(digit);
+        encoded += base642.encode(digit);
       } while (vlq > 0);
       return encoded;
     };
@@ -109,7 +109,7 @@ var require_base64_vlq = __commonJS({
         if (aIndex >= strLen) {
           throw new Error("Expected more digits in base 64 VLQ value.");
         }
-        digit = base64.decode(aStr.charCodeAt(aIndex++));
+        digit = base642.decode(aStr.charCodeAt(aIndex++));
         if (digit === -1) {
           throw new Error("Invalid base64 digit: " + aStr.charAt(aIndex - 1));
         }
@@ -2801,6 +2801,17 @@ var transpileCtx = function* (code, ctx, semi = true) {
 var transpile = function* (code, config) {
   return yield* transpileCtx(code, newCtx(config || {}, macros));
 };
+var base64 = (s) => {
+  {
+    let bin = [];
+    for (let b of new TextEncoder().encode(s)) {
+      bin.push(String.fromCharCode(b));
+    }
+    ;
+    return btoa(bin.join(""));
+  }
+  ;
+};
 var transpileStr = (code, config = {}) => {
   {
     let parts = [];
@@ -2853,7 +2864,7 @@ var transpileStr = (code, config = {}) => {
     {
       let mapJSON = map.toJSON();
       if (config.sourcemap === "inline") {
-        parts.push("\n//# sourceMappingURL=data:application/json;base64,", btoa(JSON.stringify(mapJSON)));
+        parts.push("\n//# sourceMappingURL=data:application/json;base64,", base64(JSON.stringify(mapJSON)));
       }
       ;
       return { code: parts.join(""), map: mapJSON };

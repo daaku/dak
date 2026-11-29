@@ -1381,6 +1381,13 @@
 (fn* ^:export transpile [code config]
   (yield* (transpileCtx code (newCtx (or config {}) macros))))
 
+; base64 encode a string as UTF-8, since btoa only accepts latin1.
+(fn base64 [s]
+  (let [bin []]
+    (for-of [b (.encode (TextEncoder.) s)]
+      (bin.push (String.fromCharCode b)))
+    (btoa (bin.join ""))))
+
 (fn ^:export transpileStr [code (config {})]
   (let [parts []
         map (SourceMapGenerator.)
@@ -1414,7 +1421,7 @@
     (let [mapJSON (map.toJSON)]
       (when (= config.sourcemap :inline)
         (parts.push "\n//# sourceMappingURL=data:application/json;base64,"
-                    (btoa (JSON.stringify mapJSON))))
+                    (base64 (JSON.stringify mapJSON))))
       {:code (parts.join "") :map mapJSON})))
 
 (fn ^:export esbuildPlugin []
