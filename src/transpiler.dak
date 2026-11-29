@@ -504,8 +504,11 @@
         (parts.push (sym.slice start sym.length))
         (parts.join "")))))
 
+; the third element is the original name for the source map, except for
+; macro generated symbols which do not exist at the call site.
 (fn* transpileNodeSymbol [ctx token]
-  (yield [(mangleSym token.value) token]))
+  (yield [(mangleSym token.value) token
+          (if token.pos?.expanded null (?? token.original token.value))]))
 
 (fn* transpileSpecialAssign [ctx assign]
   (when assign
@@ -1145,6 +1148,7 @@
       (do
         (when (not args.rest)
           (set args.rest (ctx.gensym :lambda_rest)))
+        (set n.original (?? n.original n.value))
         (set n.value `${args.rest.value}${(n.value.slice 4)}`)
         (return))
       (not (n.value.startsWith "$"))
@@ -1167,6 +1171,7 @@
       (when (not (. args i))
         (set (. args i) (ctx.gensym :lambda))))
     (let [replace (. args arg :value)]
+      (set n.original (?? n.original n.value))
       (set n.value (if (neg? dot)
                      replace
                      `${replace}${middle}${(sym.slice dot)}`)))))
@@ -1451,7 +1456,7 @@
         column 0
         line 1]
     (for-of [out (transpile code config)]
-      (let [[part partToken] (if (string? out) [out] out)]
+      (let [[part partToken name] (if (string? out) [out] out)]
         (when (config?.debug?.includes :sourcemap)
           (console.log part partToken))
         ; map to the first non whitespace character of the part
@@ -1462,10 +1467,8 @@
                         :column partToken.pos.column}
              :generated {:line line
                          :column (+ column (.search part #/\S/))}
-             :name (if (and (= partToken.kind :symbol)
-                            (not (partToken.value.includes ".")))
-                      (mangleSym partToken.value)
-                      null)}))
+             ; only plain identifiers, not numbers or property chains
+             :name (if (and name (isValidIdentifier part)) name null)}))
         (let [lastNewline (part.lastIndexOf "\n")]
           (if (neg? lastNewline)
             (+= column part.length)

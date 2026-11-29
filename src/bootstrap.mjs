@@ -1641,7 +1641,14 @@ var mangleSym = (sym, autoThis = true) => {
   ;
 };
 var transpileNodeSymbol = function* (ctx, token) {
-  return yield [mangleSym(token.value), token];
+  let hoist__4;
+  if (token.pos?.expanded) {
+    hoist__4 = null;
+  } else {
+    hoist__4 = token.original ?? token.value;
+  }
+  ;
+  return yield [mangleSym(token.value), token, hoist__4];
 };
 var transpileSpecialAssign = function* (ctx, assign) {
   if (assign) {
@@ -2525,8 +2532,8 @@ var transpileBuiltinClass = function* (ctx, node, assign, hoist, evKind) {
 };
 var hashLambdaArgMap = (ctx, args, n) => {
   if (Array.isArray(n) && n?.[0]?.value !== "hash") {
-    n.forEach(((lambda__10) => {
-      return hashLambdaArgMap(ctx, args, lambda__10);
+    n.forEach(((lambda__11) => {
+      return hashLambdaArgMap(ctx, args, lambda__11);
     }));
     return;
   } else if (n.kind !== "symbol") {
@@ -2536,6 +2543,7 @@ var hashLambdaArgMap = (ctx, args, n) => {
       args.rest = ctx.gensym("lambda_rest");
     }
     ;
+    n.original = n.original ?? n.value;
     n.value = `${args.rest.value}${n.value.slice(4)}`;
     return;
   } else if (!n.value.startsWith("$")) {
@@ -2573,14 +2581,15 @@ var hashLambdaArgMap = (ctx, args, n) => {
     ;
     {
       let replace = args[arg].value;
-      let hoist__11;
+      n.original = n.original ?? n.value;
+      let hoist__12;
       if (dot < 0) {
-        hoist__11 = replace;
+        hoist__12 = replace;
       } else {
-        hoist__11 = `${replace}${middle}${sym.slice(dot)}`;
+        hoist__12 = `${replace}${middle}${sym.slice(dot)}`;
       }
       ;
-      return n.value = hoist__11;
+      return n.value = hoist__12;
     }
     ;
   }
@@ -2640,8 +2649,8 @@ var serializeNode = function* (ctx, node, hoist) {
 };
 var applyGensym = (ctx, existing, node) => {
   if (Array.isArray(node)) {
-    return node.forEach(((lambda__12) => {
-      return applyGensym(ctx, existing, lambda__12);
+    return node.forEach(((lambda__13) => {
+      return applyGensym(ctx, existing, lambda__13);
     }));
   } else if (node.kind === "symbol" && node.value.includes("#")) {
     {
@@ -2675,8 +2684,8 @@ var transpileBuiltinQuote = function* (ctx, node, assign, hoist, _evKind) {
 var transpileSpecialMacro = function* (ctx, node) {
   ctx.bindings.push();
   {
-    let args = node[2].map(((lambda__14) => {
-      return partsStr(transpileSpecialDestructure(ctx, lambda__14));
+    let args = node[2].map(((lambda__15) => {
+      return partsStr(transpileSpecialDestructure(ctx, lambda__15));
     }));
     let body = partsStr(transpileSpecialBody(ctx, node.slice(3), "return "));
     ctx.bindings.pop();
@@ -2688,8 +2697,8 @@ var collectNodes = (seen, node) => {
   if (typeof node === "object" && !(node === null) && !seen.has(node)) {
     seen.add(node);
     if (Array.isArray(node)) {
-      return node.forEach(((lambda__15) => {
-        return collectNodes(seen, lambda__15);
+      return node.forEach(((lambda__16) => {
+        return collectNodes(seen, lambda__16);
       }));
     }
     ;
@@ -2704,8 +2713,8 @@ var relocateNodes = (user, visited, pos, node) => {
     }
     ;
     if (Array.isArray(node)) {
-      return node.forEach(((lambda__16) => {
-        return relocateNodes(user, visited, pos, lambda__16);
+      return node.forEach(((lambda__17) => {
+        return relocateNodes(user, visited, pos, lambda__17);
       }));
     }
     ;
@@ -2896,27 +2905,27 @@ var transpileStr = (code, config = {}) => {
     let line = 1;
     for (let out of transpile(code, config)) {
       {
-        let let_multi__17;
+        let let_multi__18;
         if (typeof out === "string") {
-          let_multi__17 = [out];
+          let_multi__18 = [out];
         } else {
-          let_multi__17 = out;
+          let_multi__18 = out;
         }
         ;
-        let [part, partToken] = let_multi__17;
+        let [part, partToken, name] = let_multi__18;
         if (config?.debug?.includes("sourcemap")) {
           console.log(part, partToken);
         }
         ;
         if (typeof partToken?.pos?.line === "number" && part.trim() !== "") {
-          let hoist__18;
-          if (partToken.kind === "symbol" && !partToken.value.includes(".")) {
-            hoist__18 = mangleSym(partToken.value);
+          let hoist__19;
+          if (name && isValidIdentifier(part)) {
+            hoist__19 = name;
           } else {
-            hoist__18 = null;
+            hoist__19 = null;
           }
           ;
-          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column: column + part.search(/\S/) }, name: hoist__18 });
+          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column: column + part.search(/\S/) }, name: hoist__19 });
         }
         ;
         {
@@ -2950,8 +2959,8 @@ var transpileStr = (code, config = {}) => {
   ;
 };
 var esbuildPlugin = () => {
-  return { name: "dak", setup: ((lambda__19) => {
-    return lambda__19.onLoad({ filter: /\.dak$/ }, (async ({ path }) => {
+  return { name: "dak", setup: ((lambda__20) => {
+    return lambda__20.onLoad({ filter: /\.dak$/ }, (async ({ path }) => {
       const { readFile } = await import("node:fs/promises");
       ;
       return { contents: transpileStr(await readFile(path, { encoding: "utf8" }), { source: path, sourcemap: "inline" }).code, loader: "js" };

@@ -1,1 +1,1 @@
-{"version":3,"sources":["when.dak"],"names":["if","dak_DASH_code"],"mappings":"AAAAA,GAAMC,eACJ,YAAa","sourcesContent":["(when dak-code\n  (console.log :hello))\n"]}
+{"version":3,"sources":["when.dak"],"names":["dak-code"],"mappings":"AAAA,GAAMA,eACJ,YAAa","sourcesContent":["(when dak-code\n  (console.log :hello))\n"]}
