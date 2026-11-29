@@ -1429,5 +1429,6 @@
                      :define {"import.meta.main" "false"}
                      :format :esm
                      :external ["node:*"]
+                     :banner {:js "// Code generated from transpiler.dak. DO NOT EDIT."}
                      :outfile (+ import.meta.dirname "/bootstrap.mjs")
                      :plugins [(esbuildPlugin)]})))

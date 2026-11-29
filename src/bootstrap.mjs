@@ -1,3 +1,4 @@
+// Code generated from transpiler.dak. DO NOT EDIT.
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -5,7 +6,11 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -622,7 +627,11 @@ var require_source_map_generator = __commonJS({
       this._file = util.getArg(aArgs, "file", null);
       this._sourceRoot = util.getArg(aArgs, "sourceRoot", null);
       this._skipValidation = util.getArg(aArgs, "skipValidation", false);
-      this._ignoreInvalidMapping = util.getArg(aArgs, "ignoreInvalidMapping", false);
+      this._ignoreInvalidMapping = util.getArg(
+        aArgs,
+        "ignoreInvalidMapping",
+        false
+      );
       this._sources = new ArraySet();
       this._names = new ArraySet();
       this._mappings = new MappingList();
@@ -631,10 +640,12 @@ var require_source_map_generator = __commonJS({
     SourceMapGenerator2.prototype._version = 3;
     SourceMapGenerator2.fromSourceMap = function SourceMapGenerator_fromSourceMap(aSourceMapConsumer, generatorOps) {
       var sourceRoot = aSourceMapConsumer.sourceRoot;
-      var generator = new SourceMapGenerator2(Object.assign(generatorOps || {}, {
-        file: aSourceMapConsumer.file,
-        sourceRoot
-      }));
+      var generator = new SourceMapGenerator2(
+        Object.assign(generatorOps || {}, {
+          file: aSourceMapConsumer.file,
+          sourceRoot
+        })
+      );
       aSourceMapConsumer.eachMapping(function(mapping) {
         var newMapping = {
           generated: {
@@ -832,10 +843,9 @@ var require_source_map_generator = __commonJS({
         next = "";
         if (mapping.generatedLine !== previousGeneratedLine) {
           previousGeneratedColumn = 0;
-          while (mapping.generatedLine !== previousGeneratedLine) {
-            next += ";";
-            previousGeneratedLine++;
-          }
+          var lineDelta = mapping.generatedLine - previousGeneratedLine;
+          next += lineDelta === 1 ? ";" : ";".repeat(lineDelta);
+          previousGeneratedLine = mapping.generatedLine;
         } else {
           if (i > 0) {
             if (!util.compareByGeneratedPositionsInflated(mapping, mappings[i - 1])) {
@@ -844,15 +854,21 @@ var require_source_map_generator = __commonJS({
             next += ",";
           }
         }
-        next += base64VLQ.encode(mapping.generatedColumn - previousGeneratedColumn);
+        next += base64VLQ.encode(
+          mapping.generatedColumn - previousGeneratedColumn
+        );
         previousGeneratedColumn = mapping.generatedColumn;
         if (mapping.source != null) {
           sourceIdx = this._sources.indexOf(mapping.source);
           next += base64VLQ.encode(sourceIdx - previousSource);
           previousSource = sourceIdx;
-          next += base64VLQ.encode(mapping.originalLine - 1 - previousOriginalLine);
+          next += base64VLQ.encode(
+            mapping.originalLine - 1 - previousOriginalLine
+          );
           previousOriginalLine = mapping.originalLine - 1;
-          next += base64VLQ.encode(mapping.originalColumn - previousOriginalColumn);
+          next += base64VLQ.encode(
+            mapping.originalColumn - previousOriginalColumn
+          );
           previousOriginalColumn = mapping.originalColumn;
           if (mapping.name != null) {
             nameIdx = this._names.indexOf(mapping.name);
@@ -890,7 +906,10 @@ var require_source_map_generator = __commonJS({
         map.sourceRoot = this._sourceRoot;
       }
       if (this._sourcesContents) {
-        map.sourcesContent = this._generateSourcesContent(map.sources, map.sourceRoot);
+        map.sourcesContent = this._generateSourcesContent(
+          map.sources,
+          map.sourceRoot
+        );
       }
       return map;
     };
@@ -2843,7 +2862,7 @@ if (typeof Bun === "undefined" && import.meta.url.endsWith("bootstrap.mjs")) {
 if (false) {
   {
     let esbuild = await null;
-    await esbuild.build({ entryPoints: [import.meta.dirname + "/transpiler.dak"], bundle: true, define: { ["import.meta.main"]: "false" }, format: "esm", external: ["node:*"], outfile: import.meta.dirname + "/bootstrap.mjs", plugins: [esbuildPlugin()] });
+    await esbuild.build({ entryPoints: [import.meta.dirname + "/transpiler.dak"], bundle: true, define: { ["import.meta.main"]: "false" }, format: "esm", external: ["node:*"], banner: { js: "// Code generated from transpiler.dak. DO NOT EDIT." }, outfile: import.meta.dirname + "/bootstrap.mjs", plugins: [esbuildPlugin()] });
   }
   ;
 }
