@@ -1021,6 +1021,10 @@
   "(apply f a b coll)"
   "f(a,b,...coll);")
 
+(good "macro: cond->>"
+  "(cond->> 1 true (- 10) false (* 2))"
+  `{let macro__6=1;if(true){macro__6=(10-macro__6)};if(false){macro__6=(2*macro__6)};macro__6;};`)
+
 (good "macro: cond->"
   "(cond-> 1 true inc false (* 2))"
   `{let macro__5=1;if(true){macro__5=(macro__5+1)};if(false){macro__5=(macro__5*2)};macro__5;};`)

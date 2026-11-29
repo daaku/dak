@@ -1068,12 +1068,25 @@ var builtinMacros = `
           (= (. c# :length) 1))))
 
 (macro cond-> [expr ...clauses]
+  ; the quoted gensym gives the generated let a hygienic name
   (let [g (. '(g#) 0)
         steps []]
     (for [i 0 clauses.length 2]
       (steps.push
         '(if ,(. clauses i)
            (set ,g (-> ,g ,(. clauses (inc i)))))))
+    '(let [,g ,expr]
+       ,(... steps)
+       ,g)))
+
+(macro cond->> [expr ...clauses]
+  ; the quoted gensym gives the generated let a hygienic name
+  (let [g (. '(g#) 0)
+        steps []]
+    (for [i 0 clauses.length 2]
+      (steps.push
+        '(if ,(. clauses i)
+           (set ,g (->> ,g ,(. clauses (inc i)))))))
     '(let [,g ,expr]
        ,(... steps)
        ,g)))
