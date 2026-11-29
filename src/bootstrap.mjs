@@ -1029,6 +1029,9 @@ var builtinMacros = `
       ,(... (args.slice 0 -1))
       (... ,(. args (dec args.length))))))
 
+(macro constantly [v]
+  '(fn [] ,v))
+
 (macro if-let [[form tst] then el]
   '(let [temp# ,tst]
      (if temp#

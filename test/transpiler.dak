@@ -1013,6 +1013,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: constantly"
+  "(.map xs (constantly 42))"
+  "xs.map((()=>{return 42;}));")
+
 (good "macro: apply"
   "(apply Math.max [1 2])"
   "Math.max(...[1,2,]);")
