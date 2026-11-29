@@ -135,8 +135,9 @@
               (return (buf.join "")))))
         "\n"
         (do
+          ; the column is incremented when visiting the next character
           (++ pos.line)
-          (set pos.column 0)
+          (set pos.column -1)
           (buf.push (input.substring start end) "\\n")
           (set start (inc end)))
         "\\"
@@ -146,8 +147,8 @@
           (if (= (. input end) "\n")
             (do
               (++ pos.line)
-              (set pos.column 0))
-            (+= pos.column 2))))) ; TODO: why is this +2?
+              (set pos.column -1))
+            (++ pos.column)))))
     (throw (err ctx {:pos orig} "unterminated string"))))
 
 (fn isLetter [c] (or (and (>= c "A") (<= c "Z")) (and (>= c "a") (<= c "z"))))
@@ -1380,13 +1381,6 @@
 (fn* ^:export transpile [code config]
   (yield* (transpileCtx code (newCtx (or config {}) macros))))
 
-(fn count-newlines [s]
-  (let [l 0]
-    (for-of [c s]
-      (when (= c "\n")
-        (++ l)))
-    l))
-
 (fn ^:export transpileStr [code (config {})]
   (let [parts []
         map (SourceMapGenerator.)
@@ -1396,18 +1390,24 @@
       (let [[part partToken] (if (string? out) [out] out)]
         (when (config?.debug?.includes :sourcemap)
           (console.log part partToken))
-        (when (number? partToken?.pos?.line)
+        ; map to the first non whitespace character of the part
+        (when (and (number? partToken?.pos?.line) (not= (part.trim) ""))
           (map.addMapping
             {:source partToken.pos.source
              :original {:line (inc partToken.pos.line)
                         :column partToken.pos.column}
-             :generated {:line line :column column}
+             :generated {:line line
+                         :column (+ column (.search part #/\S/))}
              :name (if (and (= partToken.kind :symbol)
                             (not (partToken.value.includes ".")))
                       (mangleSym partToken.value)
                       null)}))
-        (+= column part.length)
-        (+= line (count-newlines part))
+        (let [lastNewline (part.lastIndexOf "\n")]
+          (if (neg? lastNewline)
+            (+= column part.length)
+            (do
+              (+= line (dec (. (part.split "\n") :length)))
+              (set column (- part.length lastNewline 1)))))
         (parts.push part)))
     (map.setSourceContent "builtin-macros.dak" builtinMacros)
     (map.setSourceContent (get-source config) code)

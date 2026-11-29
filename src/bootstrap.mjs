@@ -1087,7 +1087,7 @@ var readString = (ctx, quote, input, len, pos) => {
           break;
         case "\n":
           pos.line++;
-          pos.column = 0;
+          pos.column = -1;
           buf.push(input.substring(start, end), "\\n");
           start = end + 1;
           ;
@@ -1097,9 +1097,9 @@ var readString = (ctx, quote, input, len, pos) => {
           pos.offset++;
           if (input[end] === "\n") {
             pos.line++;
-            pos.column = 0;
+            pos.column = -1;
           } else {
-            pos.column += 2;
+            pos.column++;
           }
           ;
           ;
@@ -2801,20 +2801,6 @@ var transpileCtx = function* (code, ctx, semi = true) {
 var transpile = function* (code, config) {
   return yield* transpileCtx(code, newCtx(config || {}, macros));
 };
-var count_DASH_newlines = (s) => {
-  {
-    let l = 0;
-    for (let c of s) {
-      if (c === "\n") {
-        l++;
-      }
-      ;
-    }
-    ;
-    return l;
-  }
-  ;
-};
 var transpileStr = (code, config = {}) => {
   {
     let parts = [];
@@ -2835,7 +2821,7 @@ var transpileStr = (code, config = {}) => {
           console.log(part, partToken);
         }
         ;
-        if (typeof partToken?.pos?.line === "number") {
+        if (typeof partToken?.pos?.line === "number" && part.trim() !== "") {
           let hoist__15;
           if (partToken.kind === "symbol" && !partToken.value.includes(".")) {
             hoist__15 = mangleSym(partToken.value);
@@ -2843,11 +2829,20 @@ var transpileStr = (code, config = {}) => {
             hoist__15 = null;
           }
           ;
-          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column }, name: hoist__15 });
+          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column: column + part.search(/\S/) }, name: hoist__15 });
         }
         ;
-        column += part.length;
-        line += count_DASH_newlines(part);
+        {
+          let lastNewline = part.lastIndexOf("\n");
+          if (lastNewline < 0) {
+            column += part.length;
+          } else {
+            line += part.split("\n").length - 1;
+            column = part.length - lastNewline - 1;
+          }
+          ;
+        }
+        ;
         parts.push(part);
       }
       ;
