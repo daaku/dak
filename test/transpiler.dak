@@ -1013,6 +1013,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: some?"
+  "(some? x)"
+  "(!(x==null));")
+
 (good "macro: nil?"
   "(nil? x)"
   "(x==null);")

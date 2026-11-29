@@ -974,6 +974,9 @@ var builtinMacros = `
 (macro nil? [v]
   '(== ,v null))
 
+(macro some? [v]
+  '(not (nil? ,v)))
+
 (macro inc [v]
   '(+ ,v 1))
 
