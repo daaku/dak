@@ -557,6 +557,10 @@
   "(fn [] (delete a.b))"
   "(()=>{return (delete a.b);});")
 
+(good "builtin: while with hoisted condition"
+  "(while (if a b c) (f))"
+  "while(true){let hoist__0;if(a){hoist__0=b}else{hoist__0=c};if(!(hoist__0))break;f();};")
+
 (good "builtin: if hoisted"
   "(const a (if true 42 43))"
   "let hoist__0;if(true){hoist__0=42}else{hoist__0=43};const a=hoist__0;;")

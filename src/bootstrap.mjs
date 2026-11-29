@@ -2194,9 +2194,23 @@ var transpileBuiltinWhile = function* (ctx, node, assign, hoist, evKind) {
     return;
   }
   ;
-  yield ["while(", node];
-  yield* transpileNodeExpr(ctx, node[1], null, evExpr);
-  yield "){";
+  {
+    let [condHoist, hoisted] = hoister(ctx);
+    let cond = [...transpileNodeExpr(ctx, node[1], null, condHoist, evExpr)];
+    if (hoisted.length === 0) {
+      yield ["while(", node];
+      yield* cond;
+      yield "){";
+    } else {
+      yield ["while(true){", node];
+      yield* hoisted;
+      yield "if(!(";
+      yield* cond;
+      yield "))break;";
+    }
+    ;
+  }
+  ;
   yield* transpileSpecialBody(ctx, node.slice(2), null, hoist, evStat);
   return yield "}";
 };
@@ -2466,8 +2480,8 @@ var transpileBuiltinClass = function* (ctx, node, assign, hoist, evKind) {
 };
 var hashLambdaArgMap = (ctx, args, n) => {
   if (Array.isArray(n) && n?.[0]?.value !== "hash") {
-    n.forEach(((lambda__8) => {
-      return hashLambdaArgMap(ctx, args, lambda__8);
+    n.forEach(((lambda__9) => {
+      return hashLambdaArgMap(ctx, args, lambda__9);
     }));
     return;
   } else if (n.kind !== "symbol") {
@@ -2514,14 +2528,14 @@ var hashLambdaArgMap = (ctx, args, n) => {
     ;
     {
       let replace = args[arg].value;
-      let hoist__9;
+      let hoist__10;
       if (dot < 0) {
-        hoist__9 = replace;
+        hoist__10 = replace;
       } else {
-        hoist__9 = `${replace}${middle}${sym.slice(dot)}`;
+        hoist__10 = `${replace}${middle}${sym.slice(dot)}`;
       }
       ;
-      return n.value = hoist__9;
+      return n.value = hoist__10;
     }
     ;
   }
@@ -2581,8 +2595,8 @@ var serializeNode = function* (ctx, node, hoist) {
 };
 var applyGensym = (ctx, existing, node) => {
   if (Array.isArray(node)) {
-    return node.forEach(((lambda__10) => {
-      return applyGensym(ctx, existing, lambda__10);
+    return node.forEach(((lambda__11) => {
+      return applyGensym(ctx, existing, lambda__11);
     }));
   } else if (node.kind === "symbol" && node.value.includes("#")) {
     {
@@ -2615,8 +2629,8 @@ var transpileBuiltinQuote = function* (ctx, node, assign, hoist, _evKind) {
 };
 var transpileSpecialMacro = function* (ctx, node) {
   {
-    let args = node[2].map(((lambda__12) => {
-      return partsStr(transpileSpecialDestructure(ctx, lambda__12));
+    let args = node[2].map(((lambda__13) => {
+      return partsStr(transpileSpecialDestructure(ctx, lambda__13));
     }));
     let body = partsStr(transpileSpecialBody(ctx, node.slice(3), "return "));
     return ctx.macros.add(node[1].value, new Function("_macroName", ...args, body));
@@ -2797,27 +2811,27 @@ var transpileStr = (code, config = {}) => {
     let line = 1;
     for (let out of transpile(code, config)) {
       {
-        let let_multi__13;
+        let let_multi__14;
         if (typeof out === "string") {
-          let_multi__13 = [out];
+          let_multi__14 = [out];
         } else {
-          let_multi__13 = out;
+          let_multi__14 = out;
         }
         ;
-        let [part, partToken] = let_multi__13;
+        let [part, partToken] = let_multi__14;
         if (config?.debug?.includes("sourcemap")) {
           console.log(part, partToken);
         }
         ;
         if (typeof partToken?.pos?.line === "number") {
-          let hoist__14;
+          let hoist__15;
           if (partToken.kind === "symbol" && !partToken.value.includes(".")) {
-            hoist__14 = mangleSym(partToken.value);
+            hoist__15 = mangleSym(partToken.value);
           } else {
-            hoist__14 = null;
+            hoist__15 = null;
           }
           ;
-          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column }, name: hoist__14 });
+          map.addMapping({ source: partToken.pos.source, original: { line: partToken.pos.line + 1, column: partToken.pos.column }, generated: { line, column }, name: hoist__15 });
         }
         ;
         column += part.length;
@@ -2842,8 +2856,8 @@ var transpileStr = (code, config = {}) => {
   ;
 };
 var esbuildPlugin = () => {
-  return { name: "dak", setup: ((lambda__15) => {
-    return lambda__15.onLoad({ filter: /\.dak$/ }, (async ({ path }) => {
+  return { name: "dak", setup: ((lambda__16) => {
+    return lambda__16.onLoad({ filter: /\.dak$/ }, (async ({ path }) => {
       const { readFile } = await import("node:fs/promises");
       ;
       return { contents: transpileStr(await readFile(path, { encoding: "utf8" }), { source: path, sourcemap: "inline" }).code, loader: "js" };

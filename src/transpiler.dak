@@ -893,9 +893,21 @@
   (when (= evKind evExpr)
     (yield* (hoist transpileBuiltinWhile node assign))
     (return))
-  (yield ["while(" node])
-  (yield* (transpileNodeExpr ctx (. node 1) null evExpr))
-  (yield "){")
+  ; a condition that needs hoisting must be evaluated on every iteration, so
+  ; it moves inside the loop.
+  (let [[condHoist hoisted] (hoister ctx)
+        cond [(... (transpileNodeExpr ctx (. node 1) null condHoist evExpr))]]
+    (if (zero? hoisted.length)
+      (do
+        (yield ["while(" node])
+        (yield* cond)
+        (yield "){"))
+      (do
+        (yield ["while(true){" node])
+        (yield* hoisted)
+        (yield "if(!(")
+        (yield* cond)
+        (yield "))break;"))))
   (yield* (transpileSpecialBody ctx (node.slice 2) null hoist evStat))
   (yield "}"))
 
