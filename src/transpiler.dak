@@ -197,6 +197,18 @@
 (macro if-some [test ...body]
   '(let [t# ,test]
      (if (some? t#) ,(... body))))
+
+(macro some-> [expr ...forms]
+  ; the quoted gensym gives the generated let a hygienic name
+  (let [g (. '(g#) 0)
+        steps []]
+    (for [i 0 forms.length]
+      (steps.push
+        '(if (some? ,g)
+           (set ,g (-> ,g ,(. forms i))))))
+    '(let [,g ,expr]
+       ,(... steps)
+       ,g)))
 `)
 
 (fn get-source [ctx]
