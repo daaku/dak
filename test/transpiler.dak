@@ -1013,6 +1013,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: if-some"
+  "(if-some x 1 2)"
+  `{let macro__7=x;if((!(macro__7==null))){1}else{2};};`)
+
 (good "macro: some?"
   "(some? x)"
   "(!(x==null));")

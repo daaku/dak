@@ -184,6 +184,10 @@
     '(let [,g ,expr]
        ,(... steps)
        ,g)))
+
+(macro if-some [test ...body]
+  '(let [t# ,test]
+     (if (some? t#) ,(... body))))
 `)
 
 (fn get-source [ctx]

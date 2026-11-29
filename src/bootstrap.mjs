@@ -1105,6 +1105,10 @@ var builtinMacros = `
     '(let [,g ,expr]
        ,(... steps)
        ,g)))
+
+(macro if-some [test ...body]
+  '(let [t# ,test]
+     (if (some? t#) ,(... body))))
 `;
 var get_DASH_source = (ctx) => {
   return ctx.source ?? "<anonymous>";
