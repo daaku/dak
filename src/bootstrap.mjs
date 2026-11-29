@@ -1032,6 +1032,9 @@ var builtinMacros = `
 (macro constantly [v]
   '(fn [] ,v))
 
+(macro declare [...names]
+  '(do ,(... (names.map (fn [n] '(var ,n undefined))))))
+
 (macro if-let [[form tst] then el]
   '(let [temp# ,tst]
      (if temp#
