@@ -1130,6 +1130,18 @@ var builtinMacros = `
     '(let [,g ,expr]
        ,(... steps)
        ,g)))
+
+(macro some->> [expr ...forms]
+  ; the quoted gensym gives the generated let a hygienic name
+  (let [g (. '(g#) 0)
+        steps []]
+    (for [i 0 forms.length]
+      (steps.push
+        '(if (some? ,g)
+           (set ,g (->> ,g ,(. forms i))))))
+    '(let [,g ,expr]
+       ,(... steps)
+       ,g)))
 `;
 var get_DASH_source = (ctx) => {
   return ctx.source ?? "<anonymous>";

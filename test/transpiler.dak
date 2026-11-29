@@ -1025,6 +1025,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: some->>"
+  "(some->> x (- 10))"
+  `{let macro__9=x;if((!(macro__9==null))){macro__9=(10-macro__9)};macro__9;};`)
+
 (good "macro: some->"
   "(some-> x (f) (g 1))"
   `{let macro__8=x;if((!(macro__8==null))){macro__8=f(macro__8)};if((!(macro__8==null))){macro__8=g(macro__8,1)};macro__8;};`)
