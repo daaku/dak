@@ -1013,6 +1013,18 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: apply"
+  "(apply Math.max [1 2])"
+  "Math.max(...[1,2,]);")
+
+(good "macro: apply with leading args"
+  "(apply f a b coll)"
+  "f(a,b,...coll);")
+
+(good "macro: apply without args"
+  "(apply f)"
+  "f();")
+
 (good "macro: as->"
   "(as-> 5 x (+ x 1) (* x 2))"
   "{let x=5;x=(x+1);x=(x*2);x;};")

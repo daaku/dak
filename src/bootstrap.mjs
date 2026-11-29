@@ -1022,6 +1022,13 @@ var builtinMacros = `
      ,(... (forms.map (fn [f] '(set ,name ,f))))
      ,name))
 
+(macro apply [f ...args]
+  (if (zero? args.length)
+    '(,f)
+    '(,f
+      ,(... (args.slice 0 -1))
+      (... ,(. args (dec args.length))))))
+
 (macro if-let [[form tst] then el]
   '(let [temp# ,tst]
      (if temp#
