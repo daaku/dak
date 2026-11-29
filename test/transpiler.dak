@@ -525,13 +525,37 @@
   "(while (= a 1)
      (println a)
      (set a (+ a 1)))"
-  "while(a===1){println(a);a=(a+1);};")
+  "while((a===1)){println(a);a=(a+1);};")
 
 (good "builtin: while hoisted"
   "(yield (while (= a 1)
             (println a)
             (set a (+ a 1))))"
-  "let hoist__0;while(a===1){println(a);a=(a+1);};yield hoist__0;")
+  "let hoist__0;while((a===1)){println(a);a=(a+1);};yield hoist__0;")
+
+(good "builtin: not cmp precedence"
+  "(not (= a b))"
+  "(!(a===b));")
+
+(good "builtin: not instanceof precedence"
+  "(not (instanceof a B))"
+  "(!(a instanceof B));")
+
+(good "builtin: typeof assigned"
+  "(let [x (typeof y)] x)"
+  "{let x=(typeof y);x;};")
+
+(good "builtin: typeof returned"
+  "(fn [] (typeof y))"
+  "(()=>{return (typeof y);});")
+
+(good "builtin: instanceof returned"
+  "(fn [] (instanceof a B))"
+  "(()=>{return (a instanceof B);});")
+
+(good "builtin: delete returned"
+  "(fn [] (delete a.b))"
+  "(()=>{return (delete a.b);});")
 
 (good "builtin: if hoisted"
   "(const a (if true 42 43))"
@@ -682,35 +706,35 @@
 
 (good "builtin: cmp ="
   "(= a b)"
-  "a===b;")
+  "(a===b);")
 
 (good "builtin: cmp not="
   "(not= a b)"
-  "a!==b;")
+  "(a!==b);")
 
 (good "builtin: cmp =="
   "(== a b)"
-  "a==b;")
+  "(a==b);")
 
 (good "builtin: cmp !="
   "(!= a b)"
-  "a!=b;")
+  "(a!=b);")
 
 (good "builtin: cmp <"
   "(< a b)"
-  "a<b;")
+  "(a<b);")
 
 (good "builtin: cmp >"
   "(> a b)"
-  "a>b;")
+  "(a>b);")
 
 (good "builtin: cmp >="
   "(>= a b)"
-  "a>=b;")
+  "(a>=b);")
 
 (good "builtin: cmp <="
   "(<= a b)"
-  "a<=b;")
+  "(a<=b);")
 
 (good "lambda"
   "#(do [(if $ true false) $2 :$3])"
@@ -746,15 +770,15 @@
 
 (good "builtin: typeof"
   "(typeof 1)"
-  "typeof 1;")
+  "(typeof 1);")
 
 (good "builtin: instanceof"
   "(instanceof a 1)"
-  "a instanceof 1;")
+  "(a instanceof 1);")
 
 (good "builtin: isa? shorthand"
   "(isa? a 1)"
-  "a instanceof 1;")
+  "(a instanceof 1);")
 
 (good "builtin: set"
   "(set a 1)"
@@ -762,7 +786,7 @@
 
 (good "builtin: delete"
   "(delete a.b)"
-  "delete a.b;")
+  "(delete a.b);")
 
 (good "builtin: set returns"
   "(fn run [a] (set a.b 1))"

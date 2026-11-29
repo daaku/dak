@@ -2010,13 +2010,15 @@ var makeSuffixOpTranspiler = (op) => {
 var cmpRemap = { ["="]: "===", ["not="]: "!==" };
 var transpileBuiltinCmp = function* (ctx, node, assign, hoist, _evKind) {
   yield* transpileSpecialAssign(ctx, assign);
+  yield "(";
   yield* transpileNodeExpr(ctx, node[1], null, hoist, evExpr);
   {
     let op = node[0].value;
     yield [cmpRemap[op] ?? op, node[0]];
   }
   ;
-  return yield* transpileNodeExpr(ctx, node[2], null, hoist, evExpr);
+  yield* transpileNodeExpr(ctx, node[2], null, hoist, evExpr);
+  return yield ")";
 };
 var transpileBuiltinLet = function* (ctx, node, assign, hoist, evKind) {
   if (node[1].kind === "array") {
@@ -2689,17 +2691,24 @@ var transpileNodeList = function* (ctx, node, assign, hoist, evKind) {
   return yield* transpileSpecialCall(ctx, node, assign, hoist, evKind);
 };
 var transpileBuiltinTypeof = function* (ctx, node, assign, hoist, _evKind) {
-  yield ["typeof ", node[0]];
-  return yield* transpileNodeExpr(ctx, node[1], assign, hoist, evExpr);
+  yield* transpileSpecialAssign(ctx, assign);
+  yield ["(typeof ", node[0]];
+  yield* transpileNodeExpr(ctx, node[1], null, hoist, evExpr);
+  return yield ")";
 };
 var transpileBuiltinInstanceof = function* (ctx, node, assign, hoist, _evKind) {
-  yield* transpileNodeExpr(ctx, node[1], assign, hoist, evExpr);
+  yield* transpileSpecialAssign(ctx, assign);
+  yield "(";
+  yield* transpileNodeExpr(ctx, node[1], null, hoist, evExpr);
   yield [" instanceof ", node[0]];
-  return yield* transpileNodeExpr(ctx, node[2], assign, hoist, evExpr);
+  yield* transpileNodeExpr(ctx, node[2], null, hoist, evExpr);
+  return yield ")";
 };
 var transpileBuiltinDelete = function* (ctx, node, assign, hoist, _evKind) {
-  yield ["delete ", node[0]];
-  return yield* transpileNodeExpr(ctx, node[1], assign, hoist, evExpr);
+  yield* transpileSpecialAssign(ctx, assign);
+  yield ["(delete ", node[0]];
+  yield* transpileNodeExpr(ctx, node[1], null, hoist, evExpr);
+  return yield ")";
 };
 var transpileBuiltinSet = function* (ctx, node, assign, hoist, _evKind) {
   return yield* transpileNodeExpr(ctx, node[2], [...transpileNodeExpr(ctx, node[1], assign, hoist, evExpr), "="], hoist, evExpr);

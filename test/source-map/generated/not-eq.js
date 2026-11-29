@@ -1,1 +1,1 @@
-const answer=42;;console.log(answer!==42);
+const answer=42;;console.log((answer!==42));
