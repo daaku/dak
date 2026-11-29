@@ -998,6 +998,9 @@ var builtinMacros = `
 (macro last [v]
   '(.at ,v -1))
 
+(macro empty? [v]
+  '(zero? (. ,v :length)))
+
 (macro when [cond ...body]
   '(if ,cond
      (do ,...body)))

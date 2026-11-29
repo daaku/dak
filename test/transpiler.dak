@@ -1025,6 +1025,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: empty?"
+  "(empty? xs)"
+  "(xs.length===0);")
+
 (good "macro: when-some"
   "(when-some x 1 2)"
   `{let macro__12=x;if((!(macro__12==null))){1;2;};};`)
