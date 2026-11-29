@@ -1025,6 +1025,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: time"
+  "(time (f))"
+  `{let macro__10=performance.now();let macro__11=f();console.log(("Elapsed time: "+(performance.now()-macro__10)+" msecs"));macro__11;};`)
+
 (good "macro: some->>"
   "(some->> x (- 10))"
   `{let macro__9=x;if((!(macro__9==null))){macro__9=(10-macro__9)};macro__9;};`)

@@ -1142,6 +1142,13 @@ var builtinMacros = `
     '(let [,g ,expr]
        ,(... steps)
        ,g)))
+
+(macro time [expr]
+  '(let [start# (performance.now)
+         value# ,expr]
+     (console.log
+       (str "Elapsed time: " (- (performance.now) start#) " msecs"))
+     value#))
 `;
 var get_DASH_source = (ctx) => {
   return ctx.source ?? "<anonymous>";
