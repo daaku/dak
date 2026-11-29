@@ -2,6 +2,7 @@
         [:prettier/plugins/babel :as pluginBabel]
         [:prettier/plugins/estree :as pluginEstree]
         [:terser [minify]]
+        [:source-map-js [SourceMapConsumer]]
         [:../../src/transpiler.dak [transpileStr]])
 
 ; conditionally load since we share this script on non playground pages
@@ -37,15 +38,35 @@
                 (JSON.stringify thing)))))
         (output.appendChild child))))
 
-  (fn log-err [prefix err throw?]
-    (let [child (document.createElement :pre)]
-      (set child.innerText (str prefix ": " (?? err.message err)))
-      (output.appendChild child))
-    (when (number? err?.pos?.line)
-      (for-of [[line txt] (-> dak-code.value (.split "\n") .entries)]
-        (let [el (document.createElement (if (= line err.pos.line) :mark :pre))]
-          (set el.innerText (|| txt " "))
-          (overlay.append el))))
+  ; map the first stack frame within the evaluated module back to the dak
+  ; source. both chrome and firefox stacks contain url:line:column.
+  (fn runtime-pos [err url map]
+    (let [stack (?? err?.stack "")
+          index (stack.indexOf url)]
+      (when (not= index -1)
+        (when-let [[_ line column] (-> stack (.slice (+ index url.length))
+                                       (.match #/^:(\d+):(\d+)/))]
+          (let [orig (.originalPositionFor (SourceMapConsumer. map)
+                                           {:line (parseInt line 10)
+                                            :column (dec (parseInt column 10))})]
+            (when (number? orig.line)
+              {:source orig.source :line (dec orig.line) :column orig.column}))))))
+
+  (fn log-err [prefix err throw? given-pos]
+    (let [pos (?? given-pos err?.pos)
+          child (document.createElement :pre)]
+      (set child.innerText
+           (str prefix ": " (?? err?.message err)
+                ; compile errors already include the position
+                (if (number? given-pos?.line)
+                  (str " (" pos.source ":" (inc pos.line) ":" (inc pos.column) ")")
+                  "")))
+      (output.appendChild child)
+      (when (number? pos?.line)
+        (for-of [[line txt] (-> dak-code.value (.split "\n") .entries)]
+          (let [el (document.createElement (if (= line pos.line) :mark :pre))]
+            (set el.innerText (|| txt " "))
+            (overlay.append el)))))
     (if throw?
       (throw err)
       (console.error err)))
@@ -63,17 +84,21 @@
     (output.replaceChildren)
     (overlay.replaceChildren)
     (try
-      (let [js (. (transpileStr dak-code.value
-                                {:source (str "main-" (++ main-index) ".dak")
-                                 :sourcemap :inline})
-                  :code)]
+      (let [{:keys [code map]} (transpileStr
+                                 dak-code.value
+                                 {:source (str "main-" (++ main-index) ".dak")
+                                  :sourcemap :inline})
+            js code]
         (when auto-eval.checked
           ((fn@ []
-            (try
-              (-> (Blob. [js] {:type "text/javascript"})
-                  URL.createObjectURL import await)
-              (catch e
-                (log-err :eval e true))))))
+            (let [url (-> (Blob. [js] {:type "text/javascript"})
+                          URL.createObjectURL)]
+              (try
+                @(import url)
+                (catch e
+                  (log-err :eval e true (runtime-pos e url map)))
+                (finally
+                  (URL.revokeObjectURL url)))))))
         (set js (js.replace #/\/\/# sourceMappingURL=.*/ ""))
         (set js-code.value
           (try
@@ -85,7 +110,7 @@
               (log-err fmt.value e)
               js))))
       (catch e
-        (log-err fmt.value e)))
+        (log-err :compile e)))
     (sync-overlay))
 
   (set dak-code.onscroll sync-overlay)
