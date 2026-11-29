@@ -997,6 +997,14 @@
   `(-> :hello .toUpperCase (str " world"))`
   `("hello".toUpperCase()+" world");`)
 
+(good "macro: ->>"
+  `(->> 1 (- 10) (* 2))`
+  `(2*(10-1));`)
+
+(good "macro: ->> with symbol"
+  "(->> 1 (- 10))"
+  "(10-1);")
+
 (good "macro: when"
   "(when true (prn 1) (prn 2))"
   "if(true){prn(1);prn(2);};")

@@ -76,6 +76,16 @@
                '(,f ,c)))
            v))
 
+(macro ->> [v ...forms]
+  (.reduce forms
+           (fn [c f]
+             (if (= f.kind :list)
+               (do
+                 (.push f c)
+                 f)
+               '(,f ,c)))
+           v))
+
 (macro if-let [[form tst] then el]
   '(let [temp# ,tst]
      (if temp#
