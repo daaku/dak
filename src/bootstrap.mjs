@@ -1032,6 +1032,9 @@ var builtinMacros = `
 (macro constantly [v]
   '(fn [] ,v))
 
+(macro if-not [test ...body]
+  '(if (not ,test) ,(... body)))
+
 (macro declare [...names]
   '(do ,(... (names.map (fn [n] '(var ,n undefined))))))
 

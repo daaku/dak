@@ -1013,6 +1013,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: if-not"
+  "(if-not a 1 2)"
+  "if((!a)){1}else{2};")
+
 (good "macro: declare"
   "(declare a b)"
   "var a=undefined;var b=undefined;;")
