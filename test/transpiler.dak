@@ -796,6 +796,10 @@
   "(instanceof a 1)"
   "(a instanceof 1);")
 
+(good "macro: num"
+  `(num "42")`
+  `Number("42");`)
+
 (good "macro: instance?"
   "(instance? x Date)"
   "(x instanceof Date);")
