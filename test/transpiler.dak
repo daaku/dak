@@ -1013,6 +1013,10 @@
   "(.. a b c)"
   "a.b.c;")
 
+(good "macro: as->"
+  "(as-> 5 x (+ x 1) (* x 2))"
+  "{let x=5;x=(x+1);x=(x*2);x;};")
+
 (good "macro: when"
   "(when true (prn 1) (prn 2))"
   "if(true){prn(1);prn(2);};")

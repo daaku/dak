@@ -1017,6 +1017,11 @@ var builtinMacros = `
                '(. ,c ,{:kind :string :value f.value})))
            x))
 
+(macro as-> [expr name ...forms]
+  '(let [,name ,expr]
+     ,(... (forms.map (fn [f] '(set ,name ,f))))
+     ,name))
+
 (macro if-let [[form tst] then el]
   '(let [temp# ,tst]
      (if temp#
