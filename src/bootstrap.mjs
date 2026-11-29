@@ -968,6 +968,9 @@ var builtinMacros = `
 (macro isa? [v k]
   '(instanceof ,v ,k))
 
+(macro instance? [v k]
+  '(instanceof ,v ,k))
+
 (macro null? [v]
   '(= ,v null))
 

@@ -796,6 +796,10 @@
   "(instanceof a 1)"
   "(a instanceof 1);")
 
+(good "macro: instance?"
+  "(instance? x Date)"
+  "(x instanceof Date);")
+
 (good "builtin: isa? shorthand"
   "(isa? a 1)"
   "(a instanceof 1);")
