@@ -974,6 +974,9 @@ var builtinMacros = `
 (macro num [v]
   '(Number ,v))
 
+(macro odd? [v]
+  '(= 1 (Math.abs (% ,v 2))))
+
 (macro null? [v]
   '(= ,v null))
 

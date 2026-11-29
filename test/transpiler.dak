@@ -796,6 +796,10 @@
   "(instanceof a 1)"
   "(a instanceof 1);")
 
+(good "macro: odd?"
+  "(odd? n)"
+  "(1===Math.abs((n%2)));")
+
 (good "macro: num"
   `(num "42")`
   `Number("42");`)
