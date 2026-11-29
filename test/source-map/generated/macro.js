@@ -1,0 +1,1 @@
+;if(ready){null}else{console.log("waiting");};

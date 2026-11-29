@@ -1,0 +1,1 @@
+{"version":3,"sources":["template-multiline.dak"],"names":["name"],"mappings":"AAAC,MAAMA,KAAK,SACZ,YAAa,CAAA,WACTA,IADS,QAEKA,IADD,cADJ","sourcesContent":["(const name \"world\")\n(console.log `hello\n  ${name} and ${(.toUpperCase\n                  name)}`)\n"]}

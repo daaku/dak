@@ -1,0 +1,1 @@
+console.log([1,2,3,].map(((lambda__0)=>{return (lambda__0*2)})));

@@ -1,0 +1,1 @@
+const a="tab\tquote\"";;console.log(a,"multi\nline",a);

@@ -1,0 +1,5 @@
+(macro unless [cond ...body]
+  '(if ,cond null (do ,...body)))
+
+(unless ready
+  (console.log :waiting))

@@ -1,0 +1,1 @@
+{"version":3,"sources":["lambda.dak"],"names":["$"],"mappings":"AAAA,YAAmB,CAAC,EAAE,EAAE,GAAV,4BAAiBA,SAAF,CAAI","sourcesContent":["(console.log (.map [1 2 3] #(* $ 2)))\n"]}

@@ -1,0 +1,1 @@
+{"version":3,"sources":["macro.dak"],"names":["ready"],"mappings":"CAGA,GAAQA,OAAR,UACE,YAAa","sourcesContent":["(macro unless [cond ...body]\n  '(if ,cond null (do ,...body)))\n\n(unless ready\n  (console.log :waiting))\n"]}

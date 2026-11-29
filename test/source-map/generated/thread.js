@@ -1,0 +1,1 @@
+readFile(path).then(JSON.parse);

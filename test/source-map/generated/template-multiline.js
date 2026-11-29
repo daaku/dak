@@ -1,0 +1,1 @@
+const name="world";;console.log(`hello\n  ${name} and ${name.toUpperCase()}`);
