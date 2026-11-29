@@ -1414,8 +1414,8 @@
                                (. :code))}
                   (nextLoad url ctx)))})))
 
-; to regenerate, run:
-; node --import=./src/bootstrap.mjs --enable-source-maps ./src/transpiler.dak
+; to regenerate bootstrap.mjs, run:
+; npm run bootstrap
 (when import.meta.main
   (let [esbuild @(import :esbuild)]
     @(esbuild.build {:entryPoints [(+ import.meta.dirname "/transpiler.dak")]

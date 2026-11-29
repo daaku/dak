@@ -1,4 +1,16 @@
 {
+  "name": "dak",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "bootstrap": "node --import=./src/bootstrap.mjs --enable-source-maps ./src/transpiler.dak",
+    "test": "node --import=./src/bootstrap.mjs --enable-source-maps --test ./test/*.dak",
+    "coverage": "node --import=./src/bootstrap.mjs --enable-source-maps --test --experimental-test-coverage --test-coverage-exclude=src/bootstrap.mjs --test-coverage-exclude=test/** ./test/*.dak",
+    "website": "node --import=./src/bootstrap.mjs --enable-source-maps ./src/website.dak"
+  },
   "dependencies": {
     "esbuild": "^0.28.0",
     "marked": "^17.0.5",

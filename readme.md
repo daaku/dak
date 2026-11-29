@@ -47,3 +47,16 @@ node --import=./src/bootstrap.mjs --enable-source-maps --test \
 For browsers, use the [esbuild](https://esbuild.github.io/) plugin exported
 by [`transpiler.dak`](./src/transpiler.dak), as the
 [website](./src/website.dak) does.
+
+## Development
+
+```sh
+npm ci
+npm test            # run tests
+npm run coverage    # run tests with coverage for .dak sources
+npm run bootstrap   # regenerate src/bootstrap.mjs from src/transpiler.dak
+npm run website     # build the website into dist/
+```
+
+`src/bootstrap.mjs` is generated: edit `src/transpiler.dak` and run
+`npm run bootstrap` (twice, when the change affects code generation).
