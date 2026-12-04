@@ -83,7 +83,7 @@ var require_base64_vlq = __commonJS({
     }
     function fromVLQSigned(aValue) {
       var isNegative = (aValue & 1) === 1;
-      var shifted = aValue >> 1;
+      var shifted = aValue >>> 1;
       return isNegative ? -shifted : shifted;
     }
     exports.encode = function base64VLQ_encode(aValue) {
@@ -636,6 +636,8 @@ var require_source_map_generator = __commonJS({
       this._names = new ArraySet();
       this._mappings = new MappingList();
       this._sourcesContents = null;
+      this._ignoredSources = null;
+      this._fromSourceMapContents = null;
     }
     SourceMapGenerator2.prototype._version = 3;
     SourceMapGenerator2.fromSourceMap = function SourceMapGenerator_fromSourceMap(aSourceMapConsumer, generatorOps) {
@@ -668,19 +670,36 @@ var require_source_map_generator = __commonJS({
         }
         generator.addMapping(newMapping);
       });
-      aSourceMapConsumer.sources.forEach(function(sourceFile) {
+      var isIgnored = [];
+      (aSourceMapConsumer.ignoreList || []).forEach(function(index) {
+        isIgnored[index] = true;
+      });
+      var contents = /* @__PURE__ */ Object.create(null);
+      aSourceMapConsumer.sources.forEach(function(sourceFile, index) {
         var sourceRelative = sourceFile;
-        if (sourceRoot !== null) {
+        if (sourceRoot != null) {
           sourceRelative = util.relative(sourceRoot, sourceFile);
         }
         if (!generator._sources.has(sourceRelative)) {
           generator._sources.add(sourceRelative);
         }
-        var content = aSourceMapConsumer.sourceContentFor(sourceFile);
+        var content = aSourceMapConsumer.sourceContentFor(sourceFile, true);
         if (content != null) {
           generator.setSourceContent(sourceFile, content);
         }
+        if (isIgnored[index]) {
+          generator._setIgnored(sourceRelative);
+        }
+        if (sourceRoot != null) {
+          var key = util.toSetString(sourceRelative);
+          if (content != null || !Object.prototype.hasOwnProperty.call(contents, key)) {
+            contents[key] = content == null ? null : content;
+          }
+        }
       });
+      if (sourceRoot != null) {
+        generator._fromSourceMapContents = contents;
+      }
       return generator;
     };
     SourceMapGenerator2.prototype.addMapping = function SourceMapGenerator_addMapping(aArgs) {
@@ -715,6 +734,7 @@ var require_source_map_generator = __commonJS({
       });
     };
     SourceMapGenerator2.prototype.setSourceContent = function SourceMapGenerator_setSourceContent(aSourceFile, aSourceContent) {
+      this._fromSourceMapContents = null;
       var source = aSourceFile;
       if (this._sourceRoot != null) {
         source = util.relative(this._sourceRoot, source);
@@ -731,7 +751,14 @@ var require_source_map_generator = __commonJS({
         }
       }
     };
+    SourceMapGenerator2.prototype._setIgnored = function SourceMapGenerator_setIgnored(aSource) {
+      if (!this._ignoredSources) {
+        this._ignoredSources = /* @__PURE__ */ Object.create(null);
+      }
+      this._ignoredSources[util.toSetString(aSource)] = true;
+    };
     SourceMapGenerator2.prototype.applySourceMap = function SourceMapGenerator_applySourceMap(aSourceMapConsumer, aSourceFile, aSourceMapPath) {
+      this._fromSourceMapContents = null;
       var sourceFile = aSourceFile;
       if (aSourceFile == null) {
         if (aSourceMapConsumer.file == null) {
@@ -780,7 +807,7 @@ var require_source_map_generator = __commonJS({
       this._sources = newSources;
       this._names = newNames;
       aSourceMapConsumer.sources.forEach(function(sourceFile2) {
-        var content = aSourceMapConsumer.sourceContentFor(sourceFile2);
+        var content = aSourceMapConsumer.sourceContentFor(sourceFile2, true);
         if (content != null) {
           if (aSourceMapPath != null) {
             sourceFile2 = util.join(aSourceMapPath, sourceFile2);
@@ -885,12 +912,31 @@ var require_source_map_generator = __commonJS({
         if (!this._sourcesContents) {
           return null;
         }
+        var exact = this._fromSourceMapContents;
+        if (exact) {
+          var exactKey = util.toSetString(source);
+          if (Object.prototype.hasOwnProperty.call(exact, exactKey)) {
+            return exact[exactKey];
+          }
+        }
         if (aSourceRoot != null) {
           source = util.relative(aSourceRoot, source);
         }
         var key = util.toSetString(source);
         return Object.prototype.hasOwnProperty.call(this._sourcesContents, key) ? this._sourcesContents[key] : null;
       }, this);
+    };
+    SourceMapGenerator2.prototype._generateIgnoreList = function SourceMapGenerator_generateIgnoreList(aSources) {
+      var ignoreList = [];
+      if (!this._ignoredSources) {
+        return ignoreList;
+      }
+      for (var i = 0; i < aSources.length; i++) {
+        if (util.toSetString(aSources[i]) in this._ignoredSources) {
+          ignoreList.push(i);
+        }
+      }
+      return ignoreList;
     };
     SourceMapGenerator2.prototype.toJSON = function SourceMapGenerator_toJSON() {
       var map = {
@@ -910,6 +956,12 @@ var require_source_map_generator = __commonJS({
           map.sources,
           map.sourceRoot
         );
+      }
+      if (this._ignoredSources) {
+        var ignoreList = this._generateIgnoreList(map.sources);
+        if (ignoreList.length > 0) {
+          map.ignoreList = ignoreList;
+        }
       }
       return map;
     };
